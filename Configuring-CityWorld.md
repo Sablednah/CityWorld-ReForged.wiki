@@ -18,7 +18,10 @@ style presets like `cityworld:apocalypse`) and go. Nothing below is required.
 **2. The Customize screen (single-player, easiest).** On the create-world screen, choose CityWorld as
 the world type and hit **Customize**. Every setting is there with a widget, grouped the same way as
 below. Locked settings for your chosen style (e.g. APOCALYPSE forcing decay on) grey out with a tooltip
-explaining why, so it's always clear what you can and can't change.
+explaining why, so it's always clear what you can and can't change. **Presets** saves everything Customize
+holds (style, Nether and End, every setting, which structures generate) under a name, in
+`config/cityworld/presets/<name>.json`, and loads it for the next world. The structures page has **All on** /
+**All off**.
 
 **3. Hand-edit a datapack (servers, or version-controlled configs).** On first run, a full example is
 written to:
@@ -129,9 +132,23 @@ A few common asks, as complete `default.json` files.
 
 **Villages — and any other vanilla structure:**
 
-CityWorld builds its own cities, so it suppresses vanilla structures unless a tag lets them through.
-This is not a setting in `default.json`; it is a small datapack. Two files, in the world's own
-datapack folder:
+CityWorld builds its own cities, so it places only the vanilla and mod structures that are switched on.
+
+**The easy way (5.17.0+): the Structures page.** On the create-world screen pick a CityWorld world type,
+press **Customize**, then **Vanilla & mod structures**. Every structure set the install has is listed,
+grouped by mod, with an on/off each — the ones CityWorld places by default start on. Switch on
+**Villages** and create the world. Hover a button to see the structures in the set and which realm they
+belong to.
+
+**For a server or a pack (5.17.0+): the `structures` settings group** — two lists in the world settings
+(see [`structures`](#structures--which-vanilla-and-mod-structures-this-world-places) below):
+
+```json
+{ "structures": { "allow": ["minecraft:villages"] } }
+```
+
+**The datapack way (any version)** still works, and is what sets the *default* for every world. Two
+files, in the world's own datapack folder:
 
 ```
 <world>/datapacks/cityworld-villages/
@@ -174,11 +191,24 @@ piece asks for, none buried, with the ground easing back to natural terrain a ch
 footprint.
 
 **Telling whether it worked:** `/cwlocate structure minecraft:village_plains` (add `tp` to teleport
-there). In a CityWorld world that command only finds what `#cityworld:allowed` permits, so "not found"
-means the tag has not taken — which distinguishes a datapack problem from an unlucky seed. See
+there). In a CityWorld world that command only finds what is switched on for that world, so "not found"
+means the choice has not taken — which distinguishes a settings or datapack problem from an unlucky seed.
+(A server also logs what it read: `CityWorld: structure settings (overworld) allow [...] deny [...]`.) See
 [`caves`](#caves--the-underground-cave-biomes-and-structure-caverns) below for the three
 look-alike outcomes and the two silent failures, and remember **nothing retro-fits into chunks that
 already exist** — test in a new world or in land you have never visited.
+
+## For modpacks: locking the create-world screen
+
+`config/cityworld-startup.toml` (per instance, read on the client's create-world screen; a server uses `level-type`
+in `server.properties` instead):
+
+| Key | Default | What it does |
+|---|---|---|
+| `lockedWorldPreset` | `""` | Locks every new single-player world to a world type, e.g. `"cityworld:apocalypse"`. The World Type button greys out and Customize keeps the preset's style. Empty = no lock. |
+| `ruinedNether` | `""` | `"cityworld"` (the ruined-city Nether) or `"vanilla"` locks the Nether choice. Empty = the player chooses. |
+| `cityworldEnd` | `""` | `"cityworld"` (cities on the End's outer islands) or `"vanilla"` locks the End choice. Empty = the player chooses. |
+| `lockCustomize` | `false` | With `lockedWorldPreset` set: removes the Customize button, so every new world gets the preset's own `world_settings` entry unchanged. That makes a pack's replacement of that entry authoritative. |
 
 ## Full settings reference
 
@@ -209,6 +239,7 @@ already exist** — test in a new world or in land you have never visited.
 |---|---|---|
 | `includeCaves` | `true` | Carve caves. |
 | `windingCaves` | `false`* | Winding "noodle" cave tunnels that wander and branch (vanilla-like) instead of the classic noise blobs. *On by default for MODERN/APOCALYPSE; a free toggle for any style. Needs `includeCaves`. Never style-locked. |
+| `largeCaverns` | `false`* | Huge open caverns deep underground (y −52 to 26), with ledges and shelves. *On in the MODERN and APOCALYPSE world presets. |
 | `includeLavaFields` | `true` | Underground lava fields (basalt-lined pools in MODERN/APOCALYPSE). |
 | `includeSeas` | `true` | Oceans/lakes. Off = a dry, land-only world. |
 | `includeMountains` | `true` | Mountainous terrain. Off = flatter. |
@@ -312,6 +343,45 @@ Cave biomes bring their own mobs. The deep dark carries none at all, plus warden
 | Setting | Default | What it does |
 |---|---|---|
 | `enabled` | `false` | Villager job-site blocks so a store/farm reads as its trade (cartography table = map seller, fletching table = fletcher, smoker = butcher, ...), a composter at farm edges, and a rare fish-pond farm. The shop classification itself is always computed for `/cityinfo`; this only governs block placement. |
+| `malls` | `true` | Shopping malls (MODERN and APOCALYPSE): rare, at the edge of town, two or three storeys round a glass-roofed atrium, built in wings — a bar, L, T, U, Z or cross, up to eight chunks each way — with dozens of named shops, each with its own loot table (`chests/mall_<kind>`, each ending in an `_extra` hook), and car parks out to the road. Announced as the landmark kind `mall`. Independent of `enabled`. |
+
+### `structures` — which vanilla and mod structures this world places
+
+Two lists of structure-**set** ids laid over the tag `#cityworld:allowed` (CityWorld's defaults: strongholds,
+trial chambers, ancient cities, the Nether's fortresses and bastions, end cities, and several mods' sets). This is
+what the Structures page of the Customize screen writes.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `allow` | `[]` | Structure sets to place as well: `["minecraft:villages", "minecraft:woodland_mansions"]`. |
+| `deny` | `[]` | Structure sets to stop placing: `["minecraft:trial_chambers"]`. |
+
+Ids are sets (`data/<namespace>/worldgen/structure_set/`), not single structures. An id whose mod is not installed
+is ignored. A structure still only appears where its biomes exist. The Nether and the End follow the overworld's
+lists. Cities keep clear of whatever is placed.
+
+### `subways` — a metro under the city (MODERN and APOCALYPSE; forced off elsewhere)
+
+| Setting | Default | What it does |
+|---|---|---|
+| `enabled` | `true` | A station in every urban district — a ticket hall beside a road, switchback stairs down to twin-track platforms 24 blocks under the street — and tunnels to the first station along its row or column up to six districts away, so lines cross the countryside between city clusters. East-west lines run on the upper level, north-south lines eight blocks lower, so lines never junction; a station on both is an interchange with stairs between its halls, and one with a single line each way joins them in a sloped loop instead of two dead ends. Lit, ringed in brick, powered rails so a cart runs the line. Stations announce as the landmark kind `subway` (off by default). |
+| `spawners` | `true` | In a ruined (APOCALYPSE) world, sewer-mob spawners in niches in the tunnel walls. |
+
+### `cities` — cities in a vanilla world, and rivers
+
+| Setting | Default | What it does |
+|---|---|---|
+| `vanillaTerrain` | `false` | **Land: vanilla** in Customize. The land is vanilla's throughout (its biomes, mountains, rivers and structures), and CityWorld builds cities on it like villages: one per `spacing`-block cell, each on its own level, with quays and natural banks where a river runs through. Modern-family and Classic styles; a style that is its own terrain (floating, flooded, dunes, astral, maze, nature, metro) ignores it. |
+| `spacing` | `2048` | Blocks between cities in a vanilla world (one city per cell this wide). `1024`–`16384`. |
+| `districts` | `3` | How many districts across a vanilla-world city is. `1`–`8`. |
+| `districtsVariance` | `1` | How much each city's size varies from `districts`, plus or minus. `0`–`3`. |
+| `levelRange` | `40` | How far above CityWorld's street level (y 64) a vanilla-world city may stand, to sit on the land around it. `0`–`120`. |
+| `maxWater` | `0.35` | The share of a candidate site that may be under the sea. Datapack only. |
+| `minNear` | `0.75` | The share of a candidate site that must already lie within sixteen blocks of the city's level. Datapack only. |
+| `rivers` | `false`* | Rivers on CityWorld's own land: springs in the hills, waterfalls, rivers widening to the sea, bridges where roads cross, and the waterside by district (quays, slips, harbours, beaches, lighthouses). *On in the world presets; off in a world saved before rivers existed, so an old world never grows a river that stops at the chunks it already has. |
+
+> Every city in a vanilla world is worked out from the seed and these numbers, so **change them only before
+> the world is made**: changed under an existing world, cities move or change level under chunks already built.
 
 ### `spawns` — who turns up, and how often (odds `0.0`–`1.0`)
 
@@ -320,9 +390,11 @@ Cave biomes bring their own mobs. The deep dark carries none at all, plus warden
 | `spawnBeings` | `0.5` | Villagers/witches appearing in populated spots. |
 | `spawnBaddies` | `0.0476` | Hostile mobs at the surface. Raise for a rougher world. |
 | `spawnAnimals` | `0.667` | Farm/wild animals. |
-| `spawnVagrants` | `0.2` | Stray animals/people wandering the streets. |
+| `spawnVagrants` | `0.2` | **Wanderers** in Customize: strays out of town, on wild land and dirt roads. Hostile on a Baddies roll, or always in a ruined world. (The key keeps its old name.) |
 | `nameVillagers` | `true` | Give villagers generated names (see `naming`). |
 | `showVillagersNames` | `true` | Show those names as floating nametags. |
+| `wildAnimals` | `true` | **Wild animals**: vanilla's herds for each biome as the wild land is made (sheep on the plains, wolves in the woods, any animals a biome mod adds), the way a vanilla world gets them. Overworld only. |
+| `cityAnimals` | `false` | **Animals in cities**: the same herds in a city's open ground, never on a roof. Vanilla's animals need grass, so in practice they come to parks and gardens. |
 
 ### `treasures` — chests and spawners
 
@@ -335,6 +407,10 @@ Cave biomes bring their own mobs. The deep dark carries none at all, plus warden
 | `oddsOfTreasureInMines/Bunkers/Sewers/Buildings` | `0.5` | Chance a given spot gets a chest. |
 | `oddsOfAlcoveInMines` | `0.5` | Chance a mine tunnel opens into a side alcove. |
 
+These control CityWorld's dedicated loot chests (closets, storerooms and kitchenettes in buildings, and the
+treasure chests underground). What any container holds, and how a modpack adds its own items, is on
+**[Loot Tables](Loot-Tables)**.
+
 ### `world` — trees, ground cover, floating subsurface, ruralness
 
 | Setting | Default | What it does |
@@ -345,7 +421,7 @@ Cave biomes bring their own mobs. The deep dark carries none at all, plus warden
 | `ruralnessLevel` | `0.0` | Skews the world more rural (more nature, fewer cities) — up toward `1.0`. |
 | `maxBuildingFloors` | `20` | Tallest a building may rise, in floors (4 blocks each) above street level. 20 = the classic 1.8 look; MODERN ships taller. Sensible range 8–60. Also on the Customize screen. |
 | `broadcastSpecialPlaces` | `false` | Announce landmarks in chat as they generate ("Vault 42 generated near 1520, -340"), to the players in the world it happened in. Off by default — chunks generate wherever anyone explores. The same events always go to the debug log regardless. Schematics join in only if their `.yml` also sets `BroadcastLocation: true`. |
-| `announcedLandmarks` | the rares | Which landmark kinds may chat-announce (with the toggle above on). Default `["airship","saucer","vault","zoo","biodome","hospital","schematic"]`; a server can add `castle`, `oilplatform`, `radiotower`, `bunker`, `museum`, `mineentrance`, `campground`, `shack`, `balloon`, `fishpond` — or trim the list down. **With JourneyMap installed this list also decides which landmarks get a map waypoint**, and that happens whether or not chat announces are on. |
+| `announcedLandmarks` | the rares | Which landmark kinds may chat-announce (with the toggle above on). Default `["airship","saucer","vault","zoo","biodome","hospital","schematic","mall"]`; a server can add `castle`, `oilplatform`, `radiotower`, `bunker`, `museum`, `mineentrance`, `campground`, `shack`, `balloon`, `fishpond`, `subway` — or trim the list down. **With JourneyMap installed this list also decides which landmarks get a map waypoint**, and that happens whether or not chat announces are on. |
 
 #### Modded biomes
 
@@ -407,7 +483,7 @@ Each list is empty by default (= keep the built-in bag). List entity ids to **re
 | `baddies` | Surface hostiles. |
 | `animals` | Farm/wild animals. |
 | `seaAnimals` | Fish and sea life. |
-| `vagrants` | Wandering strays in the streets. |
+| `vagrants` | The Wanderers: strays out of town (see `spawnVagrants`). |
 | `sewers` / `mine` / `bunker` | What lurks in each. |
 | `waterPit` / `lavaPit` | What's dropped in water pits/cisterns, and lava pits. |
 
