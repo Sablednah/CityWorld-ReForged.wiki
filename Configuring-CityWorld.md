@@ -344,6 +344,10 @@ Cave biomes bring their own mobs. The deep dark carries none at all, plus warden
 |---|---|---|
 | `enabled` | `false` | Villager job-site blocks so a store/farm reads as its trade (cartography table = map seller, fletching table = fletcher, smoker = butcher, ...), a composter at farm edges, and a rare fish-pond farm. The shop classification itself is always computed for `/cityinfo`; this only governs block placement. |
 | `malls` | `true` | Shopping malls (MODERN and APOCALYPSE): rare, at the edge of town, two or three storeys round a glass-roofed atrium, built in wings — a bar, L, T, U, Z or cross, up to eight chunks each way — with dozens of named shops, each with its own loot table (`chests/mall_<kind>`, each ending in an `_extra` hook), and car parks out to the road. Announced as the landmark kind `mall`. Independent of `enabled`. |
+| `oddsOfAtmInCivic` | `0.333` (1 in 3) | **ATMs: civic**: the chance each ground-floor chunk of a city hall or courthouse has a cash machine against an inside wall, from `#cityworld:fittings/atm`. Only when a mod supplies one ([Modernlife](https://www.curseforge.com/minecraft/mc-mods/modernlife)'s ATM is listed); none otherwise. |
+| `oddsOfAtmInShops` | `0.125` (1 in 8) | **ATMs: shops**: the same, per ground-floor chunk of a shop. |
+| `oddsOfAtmInMalls` | `0.2` (1 in 5) | **ATMs: malls**: the same, per chunk of a shopping mall's ground floor. |
+| `bankPlazaRadius` | `2` | **Bank plaza (Modernlife)**, *1.20.1 only, the one version Modernlife ships for*: with Modernlife installed, a new world's spawn sits on a paved town square this many chunks out (2 = 80 blocks: paving, street lamps, benches, planters) so the bank Modernlife builds beside a new player lands on the square instead of on top of a shop. 2 is the smallest at which Modernlife's own flat-land check passes where the player lands. The city's roads run up to its kerb. `0` for none. Decided when the world is created. |
 
 ### `structures` — which vanilla and mod structures this world places
 
@@ -406,6 +410,7 @@ lists. Cities keep clear of whatever is placed.
 | `treasuresInBuildings` | `true` | Loot chests in buildings. |
 | `oddsOfTreasureInMines/Bunkers/Sewers/Buildings` | `0.5` | Chance a given spot gets a chest. |
 | `oddsOfAlcoveInMines` | `0.5` | Chance a mine tunnel opens into a side alcove. |
+| `oddsOfFinds` | `0.077` (1 in 13) | **Finds in drawers**: the chance an everyday container (a building's closet or furniture, a nightstand, a kitchen store) in a Modern or Apocalypse world also holds something worth having: an emerald, a diamond, an enchanted book. `0` for none, `1` for every one. See [Loot Tables](Loot-Tables). |
 
 These control CityWorld's dedicated loot chests (closets, storerooms and kitchenettes in buildings, and the
 treasure chests underground). What any container holds, and how a modpack adds its own items, is on
