@@ -18,6 +18,9 @@ MinecraftForge on 1.20.1.
 - **[Building Palettes](Building-Palettes)** — which blocks build the cities, and how to add your own.
 - **[Loot Tables](Loot-Tables)** — what the cities' chests hold, how a modpack adds its own items, and every
   table CityWorld uses.
+- **[Biome Mods](Biome-Mods)** — Biomes O' Plenty, Terralith, Regions Unexplored and friends: which kinds work on
+  which land, the settings that steer them, and the datapack recipes (structures only in the wild, forcing a biome,
+  giving it its ground).
 - **[Commands](Commands)** — including `/cwlocate`, which is the quickest way to tell whether a
   datapack change actually took effect.
 - **[Permission Nodes](Permission-Nodes)** — for servers.
