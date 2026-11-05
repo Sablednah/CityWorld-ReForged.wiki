@@ -131,10 +131,31 @@ buildings *and* schematics — keeping the block's shape and facing where the ne
 }
 ```
 
-This is usually what people mean by "make the city use my blocks". An entry can be limited to some
-realms with `"realms": ["overworld"]` (or `"nether"`, `"end"`). On **1.20.1** only one pack's
+This is usually what people mean by "make the city use my blocks". **Each value is an object with a
+`with` key** — on 6.13 and earlier a bare id or a list is not understood and that entry does nothing.
+From 6.14, `with` can also be a weighted mix, so a wall comes out speckled rather than all one block
+(list the original block too, if you want to keep some of it):
+
+```json
+"minecraft:yellow_concrete": { "with": [
+  { "block": "minecraft:yellow_concrete", "weight": 50 },
+  { "block": "chipped:smooth_yellow_concrete", "weight": 30 },
+  { "block": "chipped:yellow_concrete_tiles", "weight": 20 }
+] }
+```
+
+From 6.14 you may also write just `"minecraft:stone_bricks": "chipped:etched_stone_bricks"`. An entry can be
+limited to some realms with `"realms": ["overworld"]` (or `"nether"`, `"end"`). On **1.20.1** only one pack's
 `substitute.json` is read, so keep all your swaps in one file. Details on
 [Building Palettes](Building-Palettes#block-substitutes).
+
+### Per-part palettes: "office walls from these blocks, house roofs from those"
+
+From 6.14, each part of a building or street has a tag of its own, shipped empty: fill
+`data/cityworld/tags/block/palette/building/wall.json` and office blocks' walls come only from your blocks, while
+everything else about them stays as it was. Put the path under a style's name
+(`palette/apocalypse/building/wall.json`) to change one style only. The full list of parts is on
+[Building Palettes](Building-Palettes#per-part-palettes-from-614).
 
 ### Everything else
 
