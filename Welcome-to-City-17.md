@@ -1,1 +1,1 @@
-You have chosen, or been chosen, to relocate to one of our finest remaining urban centers. I thought so much of City 17 I made a Minecraft Mod it!
+You have chosen, or been chosen, to relocate to one of our finest remaining urban centers. I thought so much of City 17 I made a Minecraft Mod for it!
