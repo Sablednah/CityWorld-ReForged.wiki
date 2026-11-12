@@ -63,7 +63,7 @@ world after adding it. New to datapacks? See the [Beginner's guide to datapacks]
 Settings are read when the world **starts** — restart the server, or quit to the title screen and reopen
 the world. `/reload` does not apply them. And only **new chunks** change: existing chunks never
 regenerate. Spawn odds, names, treasure odds and decay bite as you explore into fresh land;
-terrain-shaping settings (seas, mountains, caves, radius, rivers) want a brand-new world to be seen
+terrain-shaping settings (seas, mountains, caves, radius, rivers, oceans) want a brand-new world to be seen
 properly.
 
 ### Your style forces some values
@@ -85,6 +85,18 @@ at it with `"settings": "cityworld:ruined"`.
 
 A few common asks. Each shows only the part to change: put these keys into your copy of the world type's
 settings file (see the table above), leaving the rest of it as shipped.
+
+**No deep oceans (or rarer ones).** A world made before 7.0 needs nothing: it never has them. For a new world,
+switch **Oceans** off in Customize, or in a settings datapack:
+
+```json
+{
+  "cities": { "oceans": { "enabled": false } }
+}
+```
+
+`"rarity": 0.62` instead keeps them but makes them about a third as common. Decide before you explore: changed
+under a world already played, an ocean stops dead at the chunks already made.
 
 **A gentler apocalypse — ruined buildings and roads, but no fire, on a normal green world:**
 
@@ -412,7 +424,7 @@ lists. Cities keep clear of whatever is placed.
 | `enabled` | `true` | A station in every urban district — a ticket hall beside a road, switchback stairs down to twin-track platforms 24 blocks under the street — and tunnels to the first station along its row or column up to six districts away, so lines cross the countryside between city clusters. East-west lines run on the upper level, north-south lines eight blocks lower, so lines never junction; a station on both is an interchange with stairs between its halls, and one with a single line each way joins them in a sloped loop instead of two dead ends. Lit, ringed in brick, powered rails so a cart runs the line. Stations announce as the landmark kind `subway` (off by default). |
 | `spawners` | `true` | In a ruined (APOCALYPSE) world, sewer-mob spawners in niches in the tunnel walls. |
 
-### `roads` — road signs and bridges (Macaw's Roads and Streets, Macaw's Bridges; nothing without them)
+### `roads` — road signs, bridges and parked vehicles (Macaw's Roads and Streets, Macaw's Bridges, Immersive Vehicles; nothing without them)
 
 Every pool here is empty unless the road and bridge mods fill it (`#cityworld:fittings/road`, `#cityworld:fittings/skybridge`, `#cityworld:fittings/rope_bridge`), so without them these settings change nothing.
 
@@ -431,19 +443,88 @@ Every pool here is empty unless the road and bridge mods fill it (`#cityworld:fi
 | `wildBridgeSpan` | `48` | The longest bridge, in blocks; a valley wider than this gets none. The shortest is a chunk. |
 | `wildBridgeRegion` | `32` | The size of a bridge region, in chunks square. A region has at most one wild rope bridge, wholly inside it: its seed orders its chunk rows and columns, and the bridge is the first span along the first of them that has one. |
 | `oddsOfWildBridge` | `0.5` | The chance a region has its bridge (1 in 2). At the defaults a mountain range shows one, maybe two. |
+| `vehicles` | see below | Immersive Vehicles' and Ultimate Car Mod's parked vehicles (7.0). **Parked vehicles** in Customize. |
+| `carParks` | see below | Car parks as buildings of their own (7.0). **Car parks** in Customize. |
 
-### `cities` — cities in a vanilla world, and rivers
+`vehicles` is a group of its own. Every parked vehicle costs the client frames (a car park with a bay in two filled
+ran at 1 fps), so by default they are few: about one in two mall car-park chunks holds one, and one district in two
+has one at a kerb.
+
+```json
+"roads": { "vehicles": { "enabled": true, "carParkVehicles": 1, "oddsOfParkedVehicle": 0.5, "streetVehicles": 1, "oddsOfStreetVehicle": 0.5, "fuel": 1000, "fuelMin": 0 } }
+```
+
+| Setting | Default | What it does |
+|---|---|---|
+| `enabled` | `true` | With Immersive Vehicles and a vehicle pack, park real vehicles: in mall car parks (the bays hold block cars otherwise; a ruin keeps its block wrecks) and at the kerbs of straight streets. The vehicles are data: see PALETTES.md, "Parked vehicles". Nothing is placed without the mod. |
+| `carParkVehicles` | `1` | The most real vehicles a mall car-park chunk holds (it has eight bays). The other bays stay empty. |
+| `oddsOfParkedVehicle` | `0.5` | The chance each of those is there. |
+| `streetVehicles` | `1` | The most vehicles a district (a 10×10-chunk platmap) parks at its kerbs, each on a different straight street, mid-chunk, in the kerb lane, nose along the traffic on its side (`driveOnLeft`). Never in a ruin, a tunnel or on a bridge. |
+| `oddsOfStreetVehicle` | `0.5` | The chance a district has its street vehicles at all. |
+| `fuel` | `1000` | The most fuel a parked vehicle has in its tank, in millibuckets: lava for Immersive Vehicles (its stock fuel), bio diesel for Ultimate Car Mod. Each vehicle gets a random amount between `fuelMin` and this. `0` parks them all dry (the gas stations' pumps are full). |
+| `fuelMin` | `0` | The least fuel a parked vehicle has. |
+
+`carParks` is a group of its own: car parks in place of a building, in the modern family's highrise, midrise and
+lowrise districts (the mall keeps its own whatever these say).
+
+```json
+"roads": { "carParks": { "enabled": true, "oddsOfSurface": 0.0147, "oddsOfMultiStorey": 0.0147, "minLevels": 2, "maxLevels": 4 } }
+```
+
+| Setting | Default | What it does |
+|---|---|---|
+| `enabled` | `true` | Car parks of their own: a surface car park (the mall's lot: bays, lamp posts, verges, open to every road it fronts) or a multi-storey one (decks of bays joined by slab ramps, open sides behind a parapet, a ladder up the stairwell). Each grows into its neighbours like a building, and holds parked vehicles by the `vehicles` rules. **Car parks** in Customize. |
+| `oddsOfSurface` | `0.0147` | The chance each building pick is a surface car park instead (one in sixty-eight). |
+| `oddsOfMultiStorey` | `0.0147` | The chance each building pick is a multi-storey car park instead (rolled first, one in sixty-eight). |
+| `minLevels`, `maxLevels` | `2`, `4` | How many decks a multi-storey car park has, picked per car park. Each deck is five blocks. |
+
+### `cities` — cities in a vanilla world, highways, rivers and oceans
 
 | Setting | Default | What it does |
 |---|---|---|
 | `vanillaTerrain` | `false` | **Land: vanilla** in Customize. The land is vanilla's throughout (its biomes, mountains, rivers and structures), and CityWorld builds cities on it like villages: one per `spacing`-block cell, each on its own level, with quays and natural banks where a river runs through. Modern-family and Classic styles; a style that is its own terrain (floating, flooded, dunes, astral, maze, nature, metro) ignores it. |
-| `spacing` | `2048` | Blocks between cities in a vanilla world (one city per cell this wide). `1024`–`16384`. |
-| `districts` | `3` | How many districts across a vanilla-world city is. `1`–`8`. |
+| `spacing` | `2048` | Blocks between cities in a vanilla world (one city per cell this wide). `1024`–`16384`. The whole city and its blend ring into the land must fit in its cell, so the spacing caps the size: `1024` fits 4 districts across, `1536` 6, `2048` 9, and a city *d* across needs about 179 × *d* + 284 blocks. |
+| `districts` | `3` | How many districts across a vanilla-world city is. `1`–`8`. In a world made with 7.0 or later a size too big for the spacing is built as the biggest that fits (Customize's **City size** shows "(N fit)" in gold); before 7.0 that city was not built at all. |
 | `districtsVariance` | `1` | How much each city's size varies from `districts`, plus or minus. `0`–`3`. |
 | `levelRange` | `40` | How far above CityWorld's street level (y 64) a vanilla-world city may stand, to sit on the land around it. `0`–`120`. |
 | `maxWater` | `0.35` | The share of a candidate site that may be under the sea. Datapack only. |
 | `minNear` | `0.75` | The share of a candidate site that must already lie within sixteen blocks of the city's level. Datapack only. |
 | `rivers` | `false`* | Rivers on CityWorld's own land: springs in the hills, waterfalls, rivers widening to the sea, bridges where roads cross, and the waterside by district (quays, slips, harbours, beaches, lighthouses). *On in the world presets; off in a world saved before rivers existed, so an old world never grows a river that stops at the chunks it already has. |
+| `highways` | see below | Roads between the cities of a vanilla world (7.0). **Highways** in Customize. |
+| `oceans` | see below | Deep oceans on CityWorld's own land (7.0). **Oceans** and **Ocean share** in Customize. |
+
+`highways` is a group of its own:
+
+```json
+"cities": { "highways": { "enabled": true, "width": 9, "grade": 0.1, "fillMax": 8, "clearance": 5, "tunnel": 12, "speedLimit": 70, "reach": 3, "surface": "minecraft:cobbled_deepslate" } }
+```
+
+| Setting | Default | What it does |
+|---|---|---|
+| `enabled` | `true`* | **Vanilla land only.** A road from each city to the nearest city east and the nearest south (see `reach`). It leaves each city along one of the city's own streets (the city paves that street out to its edge for it), at the city's level, then winds round hills and along valleys rather than over them, and climbs no steeper than `grade`. Where the ground is higher it is cut through, where lower it is banked up, over water and deep drops it is a bridge (railings, piers), and under a ridge a tunnel (lit). Its surface is the city's street: a road mod's asphalt (Macaw's Roads) where the city has it. *On for a world made with 7.0 or later; **a world made before 7.0 never has them**, so explored land never meets a road cut off at its edge. A city with no city within `reach` that way gets no road that way. |
+| `width` | `9` | The road's width in blocks, plus a kerb each side. `3`–`15`. |
+| `grade` | `0.1` | The steepest climb: blocks up per block along (`0.1` is one in ten). The steps are half slabs where the surface has a slab. `0.02`–`0.5`. |
+| `fillMax` | `8` | The deepest a road is banked up on the ground; deeper than this it is a bridge. `0`–`32`. |
+| `clearance` | `5` | How high a bridge deck stands above the sea when it crosses water. `1`–`32`. |
+| `tunnel` | `12` | How far the ground must stand above the road for a tunnel; less is a cut with sloped sides. `8`–`128`. |
+| `speedLimit` | `70` | The limit signed where a city's street becomes the highway (with a road mod's signs: Macaw's Roads), beside the town's board. `10`–`120`, in tens. |
+| `reach` | `3` | How many cells (each `spacing` blocks) a highway may run past empty ones to the next city. A city takes the next cell's city when there is one, otherwise the nearest that way up to this many cells off whose straight line passes no other city. `1` joins next-door cities only. `1`–`6`. |
+| `surface` | `minecraft:cobbled_deepslate` | The deck's block where no road mod gives the street one: a block that has a slab, so the half-block climbs match it (`minecraft:polished_deepslate`, `minecraft:smooth_stone`, `minecraft:deepslate_tiles` all do). The city's street keeps its own surface, so the deck changes where the highway begins. With Macaw's Roads the deck is its asphalt whatever this says; a pack's `street/surface` palette also wins. A name that is not a block falls back to the street's surface. |
+
+`oceans` is a group of its own:
+
+```json
+"cities": { "oceans": { "enabled": true, "size": 6000, "rarity": 0.5, "depth": 30, "shelf": 0.1 } }
+```
+
+| Setting | Default | What it does |
+|---|---|---|
+| `enabled` | `true`* | Now and then the land runs down into a wide, deep ocean, with vanilla's ocean biomes (deep, cold, frozen, lukewarm, warm), and the structures that live there: ocean monuments, ocean ruins, shipwrecks and buried treasure, and any mod's that ask for ocean biomes (Cataclysm's Sunken City and Acropolis, Battle Towers' ocean tower). Cities keep off it. In the ruined Nether twin it is a lava sea. *On for a world made with 7.0 or later (the world's generator carries `"made_with": 7`); **a world made before 7.0 never has them**, whatever this says, so explored land never meets an ocean cut off at its edge. Modern, Apocalypse, Classic and Sparse, with seas on; Destroyed (decayed nature) and the styles that are their own terrain ignore it, and vanilla land has vanilla's oceans. |
+| `size` | `6000` | How broad the ocean pattern is, in blocks: larger means fewer, bigger oceans. `1024`–`32768`. |
+| `rarity` | `0.5` | How much of the land stays land: higher is rarer. **Ocean share** in Customize: `0.62` about 2%, `0.56` about 4%, `0.5` about 6%, `0.44` about 9%, `0.38` about 13% (measured over 80 km on three seeds; it varies by seed). At the default an ocean is about 1–5 km across. `0`–`0.95`. |
+| `depth` | `30` | How far below sea level the ocean floor lies (vanilla's deep oceans are about this deep). `8`–`56`. |
+| `shelf` | `0.1` | How wide the slope from the shore to the deep is, as a share of the pattern: larger is a gentler, wider shelf. `0.01`–`0.5`. |
+| `rigs` | `0.0625` | The share of the deep-water sites inside these oceans that get an oil rig (a site comes up in about one platmap in two). `1` puts a rig on every one; `0` none. The old, patchy deep sea outside them keeps every rig. `0`–`1`. |
 
 > Every city in a vanilla world is worked out from the seed and these numbers, so **change them only before
 > the world is made**: changed under an existing world, cities move or change level under chunks already built.
@@ -515,7 +596,7 @@ a region.
 | `buildOutsideRadius` | `false` | `true` = build the ring **outside** the radius instead of the disc inside it. |
 | `minInbetweenChunkDistanceOfCities` | `0` | `>0` tiles cities on a grid this many chunks apart (SPARSE uses 100). |
 
-### `naming` — your own villager and street names
+### `naming` — your own villager, street and place names
 
 Each list is empty by default (= keep the built-in hundreds). List your own to **replace** a list, or
 add `"append": true` to **add** to it instead:
@@ -537,6 +618,10 @@ add `"append": true` to **add** to it instead:
 | `streetStarts` / `streetEnds` | Invented street name syllables (`Elm` + `wood`, `Oak` + `ville`, ...). |
 | `streetSuffixes` | Road types (`Street`, `Avenue`, `Boulevard`, ...). |
 | `fossilPrefixes` / `fossilSuffixes` | Museum fossil names (`Tyranno` + `saurus`, ...). |
+| `placeNames` | Whole place names (`Midtown`, `Soho`, `The Heights`, ...). Every city in a vanilla world has a name, and CityWorld's own land (one great city) is named district by district. These lists replace the built-in ones whatever `append` says. |
+| `placeStarts` / `placeEnds` | Invented place names (`Ash` + `ford`, `River` + `side`). A district is as often a whole name as an invented one, a city of its own mostly invented. |
+| `placeFormat` | `"{name}"` by default. `{name}` is a name from the lists, `{n}` a number from 1 to 99: `"City {n}"`, `"District {n}"`, `"New {name}"`. |
+| `districtSize` | `4`: how many platmaps (of ten chunks) square a named district of CityWorld's own land is, so 640 blocks. |
 | `professionNames` | Occupational surnames for employed shop/farm workers, as `"profession:Surname"` (e.g. `"fisherman:Angler"`). A worker becomes "*given name* *surname for its trade*". Profession ids: `farmer`, `fisherman`, `fletcher`, `cartographer`, `mason`, `armorer`, `weaponsmith`, `toolsmith`, `butcher`, `leatherworker`, `cleric`, `shepherd`, `librarian`. |
 
 ### `mobs` — your own creature lists (weighted by repetition)

@@ -504,9 +504,204 @@ are facings: CityWorld turns the building to fit its lot and turns the fit-out w
   `facing` into the room. `item` is in `/give` syntax for the Minecraft version, so item data such as a gun's
   ammunition is written the way `/give` takes it — components (`id[...]`) from 1.20.5 on, NBT (`id{...}`) on 1.20.1.
   Frames go up after decay, and only where the cell is still clear and the wall still stands.
+- **A block's own data** goes in `/setblock`'s braces and is handed to its block entity as the building is placed:
+  `mts:fuelpump{packID:"mtsofficialpack",systemName:"fuelpump",subName:"",anglesy:270.0d,tank:{...}}`. Where a mod
+  keeps a block's facing in that data rather than in its state (Immersive Vehicles' decors keep a compass heading,
+  `anglesy`: 0 south, 90 east, 180 north, 270 west), name it in **`heading`** (`"heading": "anglesy"`) and it turns
+  and mirrors with the building like a facing does. CityWorld's own `iv_gas_stop` and `iv_g45station` put Immersive
+  Vehicles' fuel pumps (full of lava, IV's stock fuel) on the gas stations' islands when its Official Content Pack
+  is installed (IV's own pump without it: `iv_core_*`). A pump's `anglesy` is the way its front faces, away from
+  its island. To find a cell in a schematic, read it with `scripts/region_dump.py`'s `read_nbt` (the old format
+  keeps `Blocks` in y, z, x order: index `(y * Length + z) * Width + x`) or paste it in game with WorldEdit and
+  count from its origin.
 - **`requires_mod`** on the file or on any line skips it when that mod is not installed. A block or item that
   does not parse is skipped and named once in the log. Files apply in id order; for a cell two files both swap, the
   later file wins.
+
+### Parked vehicles (Immersive Vehicles)
+
+With [Immersive Vehicles](https://www.curseforge.com/minecraft/mc-mods/minecraft-transport-simulator) and a vehicle
+pack, the bays of a mall's car park hold real vehicles instead of block cars (a ruin keeps its wrecks). They come
+from the registry `cityworld:vehicle`, one file per vehicle at `data/<ns>/cityworld/vehicle/<name>.json`. CityWorld
+ships the Official Content Pack's and the Official Automobile Pack's road vehicles (written from their jars by
+`scripts/gen_iv_vehicles.py`); a pack adds its own the same way:
+
+```json
+{
+  "requires_mod": "oamp",
+  "vehicle": "oamp:camaro",
+  "kind": "car",
+  "paints": ["_white", "_red", "_blue"],
+  "centre": 1.562,
+  "parts": [
+    { "slot": 0, "part": "oamp:wheelvintage", "subs": ["_sinty", "_mint"] },
+    { "slot": 4, "part": "oamp:enginecamarov8" },
+    { "slot": 5, "part": "oamp:sportseat", "subs": ["_red", "_brown"] }
+  ]
+}
+```
+
+- **`vehicle`** is the pack's mod id and the vehicle's file name under `assets/<pack>/jsondefs/vehicles/` in the
+  pack's jar (`oamp:camaro` is `assets/oamp/jsondefs/vehicles/camaro.json`).
+- **`kind`** is what a lot asks for: `car` fills car parks. (`truck`, `quad` and `fire_engine` ship for lots to come.)
+- **`paints`** are the vehicle's sub names, its file's `definitions[].subName`; one is picked per vehicle.
+- **`centre`** is how far forward of the vehicle's origin its wheelbase's middle is, so it stands centred in a bay.
+- **`parts`** by slot, the slot's index (from 0) in the vehicle file's `parts` list. A vehicle spawned from data gets
+  only the parts it is given (a player's spawn adds the defaults), so name the wheels, seats and engine: a wheel
+  whose height (its file's `ground.height`) is within the slot's `minValue`..`maxValue`, a seat for each `seat`
+  slot, and each slot's `defaultPart`. `subs` are the part's own sub names (leave it out for a part with none). **A
+  part or sub name that does not exist makes Immersive Vehicles throw the whole vehicle away** when it loads ("Did a
+  pack change?" in the log), so check them against the pack.
+- **`fuel_capacity`** holds `roads.vehicles.fuel` to the vehicle's tank (its `motorized.fuelCapacity`).
+- A parked car's doors are shut (a crafted one comes with them open).
+- **The generator does all this for you:** `python3 -I scripts/gen_iv_vehicles.py --list <pack jar> <OCP jar>`
+  lists a pack's vehicles; `--kind <pack>:<vehicle>=car` (once per vehicle) and `--out
+  <your pack>/data/<ns>/cityworld/vehicle` write their files, wheels and seats picked by size from the pack itself
+  and then from the Official Content Pack.
+- A vehicle parks with the brake on, a charged battery and a random `roads.vehicles.fuelMin`–`fuel` millibuckets of
+  lava in the tank (0–1000 by default; `fuel: 0` parks them dry — the gas stations' pumps are full). Every parked vehicle costs the client frames, so they are
+  few by default: a car-park chunk holds up to `carParkVehicles` (1) in `oddsOfParkedVehicle`, and a district parks
+  up to `streetVehicles` (1) at the kerb of a straight street in `oddsOfStreetVehicle` (settings group
+  `roads.vehicles`, CURSEFORGE-CONFIGURATION.md).
+
+### Ultimate Car Mod (from 7.0)
+
+[Ultimate Car Mod](https://modrinth.com/mod/ultimate-car-mod) (mod id `car`) is the all-in-one: cars, asphalt and
+slabs, road paint and signs, fuel. CityWorld uses all of it, without a vehicle pack:
+
+- **Roads.** `car:asphalt` is in `#cityworld:fittings/road`, and **it wins the pick whenever it is in the pool**
+  (with Macaw's Roads installed too, the streets are still Ultimate Car Mod's; a pack that wants Macaw's removes
+  `car:asphalt` from the tag). The streets are asphalt with the mod's paint one block over the road:
+  `car:line_middle` dashes down a straight street's centre, `car:arrow_zebras` bands across each crossing arm.
+  Its road signs are **text** on `car:sign_post`s: `STOP`, `DEAD END`, `SPEED LIMIT 50`, `Welcome to <town>` and
+  `Thanks for visiting`, `END OF SPEED LIMIT 50`, each on both faces of a `car:sign` — but **with Macaw's Roads
+  installed as well, Macaw's picture signs stand wherever it has one** (STOP, DEAD END, the limits and their ends,
+  on Macaw's rod), and the text signs carry only the town's name, coming and going. The mod has no manhole or kerb
+  lip, so there are none; the highway's own signs (MOTORWAY, TUNNEL, STEEP ASCENT) still want Macaw's Roads or an
+  Immersive Vehicles sign pack.
+- **Cars.** Four vehicle files ship (`ucm_sport`, `ucm_suv`, `ucm_wood`, kind `car`; `ucm_transporter`, kind
+  `truck`) and park wherever Immersive Vehicles' cars do — car parks, kerbs, `cityworld:spawn` files — under the
+  same `roads.vehicles` numbers. A car is its parts, so a file lists them by slot; `{paint}` in a part's id takes
+  one of the file's `paints` (`car:{paint}_sport_body` with `red`, `blue`…; the wooden cars' paints are their
+  woods), and a part's `subs` are appended to its id (`car:engine_` with `3_cylinder`, `6_cylinder`). It parks with
+  a full battery (the mod reads a missing one as flat), not started, a number plate, and a random
+  `roads.vehicles.fuelMin`–`fuel` millibuckets of bio diesel (0–1000 by default).
+
+```json
+{
+  "requires_mod": "car",
+  "vehicle": "car:car",
+  "kind": "car",
+  "paints": ["white", "red", "blue", "black"],
+  "fuel_capacity": 1000,
+  "parts": [
+    { "slot": 0, "part": "car:{paint}_sport_body" },
+    { "slot": 1, "part": "car:iron_license_plate_holder" },
+    { "slot": 2, "part": "car:medium_tank" },
+    { "slot": 3, "part": "car:engine_", "subs": ["3_cylinder", "6_cylinder"] },
+    { "slot": 4, "part": "car:wheel" }, { "slot": 5, "part": "car:wheel" },
+    { "slot": 6, "part": "car:wheel" }, { "slot": 7, "part": "car:wheel" }
+  ]
+}
+```
+
+- **Gas stations.** The three shipped gas stations' pump islands get `car:gas_station`s (with their tops), full of
+  bio diesel and free, through fit-outs `ucm_gas_stop`, `ucm_polar_gas`, `ucm_g45station` in
+  `cityworld:schematic_fitout` — the same positions as the Immersive Vehicles pumps; with both mods installed the
+  UCM ones win there (fit-outs apply in id order).
+
+### Road signs on Immersive Vehicles' poles (from 7.0)
+
+With Immersive Vehicles and its Official Signs pack (`osip`) or the Official Content Pack, a city's road signs stand
+on IV poles, and those that carry text carry it: the **town's name** on its boards, the limit on a speed sign, and on
+a highway an **overhead gantry** naming the city ahead. Each sign pack is one file in
+`data/<your namespace>/cityworld/pole_signs/<name>.json`
+(CityWorld ships `osip`, priority 20, and `official_content_pack`, 10); a sign no installed set has falls back to
+Macaw's Roads if that is installed. The signs:
+
+| CityWorld's sign | Where | osip | OCP |
+|---|---|---|---|
+| `stop` | the stem of a T | `sign_stop` | `sign_stop` |
+| `dead_end` | a street's last chunk | `sign_informational` `_deadend` | `sign_deadend` |
+| `town`, `town_end` | where a street leaves for the wild or a highway: the town's name, coming and going | `sign_town` `_entrance` / `_exit` | |
+| `speed_limit`, `speed_limit_end` | where the limit changes (`roads.speedLimitUrban`/`Rural`) | `sign_allowed` `_speedlimit` / `_speedlimitend` | `sign_speedlimit` |
+| `motorway`, `motorway_end` | a highway, leaving and coming into a city | `sign_informational` `_highway` / `_highwayend` | `sign_highway` / `sign_highwayend` |
+| `tunnel`, `steep_ascent`, `steep_descent` | before a tunnel, a long climb or drop | `sign_informational` `_tunnel`, `sign_warn` `_ascent` / `_descent` | |
+| `gantry` | over a highway's lanes, 24 samples out: the city it leads to | `signhighway` `_exitbblank` | |
+
+A set for another sign pack:
+
+```json
+{
+  "requires_mod": "mysigns",
+  "pack": "mysigns",
+  "core": "pole_core",
+  "priority": 30,
+  "signs": {
+    "town": { "sign": "sign_welcome", "sub": "_blue", "text": "Town Name", "max": 20 },
+    "stop": { "sign": "sign_stop" }
+  }
+}
+```
+
+`pack` is the sign pack's **mod id** — a sign pack Immersive Vehicles loads that is not also a mod (no
+`mods.toml`) is not seen; `core` its pole core (`jsondefs/poles/<core>.json`); each sign names the pole
+component (`sign`, a file in `jsondefs/poles/`), its `sub` (a `definitions[].subName`) and, for one with text, the
+`text` field's `fieldName` and `maxLength` (`rendering.textObjects` in the same file). A higher `priority` wins; a set
+with only some signs leaves the rest to the next; `town` and `town_end` (and the limit and its end) are separate
+entries. **A component or sub name the pack does not have makes Immersive Vehicles remove the pole** on its first
+tick ("Did a pack change?" in the log), so check each against the pack's jar. Town names come from `naming` (see
+CURSEFORGE-CONFIGURATION.md).
+
+### Putting anything in the city: spawns (from 7.0)
+
+"How do I make X appear?" One file per thing in `data/<your namespace>/cityworld/spawn/<name>.json` puts a mob, a
+mod's NPC, a parked vehicle or a block with its data (a vending machine, a workstation) in the lots, districts,
+places and styles you choose. CityWorld ships none, so a world without your pack draws exactly what it drew.
+
+```json
+{
+  "requires_mod": "guardvillagers",
+  "entity": "guardvillagers:guard{PersistenceRequired:1b}",
+  "lots": ["structure"],
+  "districts": ["municipal", "highrise"],
+  "styles": ["modern"],
+  "at": "indoors",
+  "odds": 0.25,
+  "count": 1,
+  "count_max": 2
+}
+```
+
+| Field | Default | What it does |
+|---|---|---|
+| `entity` | | An entity in `/summon` form: its id, then its data (`"minecraft:villager{VillagerData:{profession:\"minecraft:librarian\"}}"`). |
+| `vehicle` | | Or a parked vehicle of that [kind](#parked-vehicles-immersive-vehicles): `car`, `truck`, `quad`, `fire_engine`, or your own. |
+| `block` | | Or a block in `/setblock` form, its data included (`"mymod:vending_machine[facing=north]{Stock:[...]}"`). |
+| `requires_mod` | | The file is ignored unless this mod is installed. An entity whose namespace is not installed is ignored too. |
+| `lots` | any | Lot class names, exactly (a subclass does not match its parent): shops `StoreBuildingLot`, `CornerShopLot`, `MallLot`; offices and towers `OfficeBuildingLot`, `FinishedBuildingLot`; `HospitalLot`, `MuseumBuildingLot`, `PlazaLot`, `ParkingLot`, `SubwayStationLot`, `RoadLot`, `HouseLot`, `FarmLot`, `ParkLot`, ... — F3 shows the one you stand in. Or the lot kinds `structure` (any building), `road`, `roundabout`, `nature`. |
+| `schematics` | any | Schematic names (the file name without its extension: `Condo`, `chayats-bank`, your own). Only a schematic lot matches. |
+| `districts` | any | The district's building family: `highrise`, `midrise`, `lowrise`, `industrial`, `municipal`, `construction`, `neighborhood`, `farm`, `park`, `roundabout`, `nature`, `outland`, `astral`. |
+| `styles` | any | World styles: `modern`, `apocalypse`, `classic`, `destroyed`, ... |
+| `places` | any | Place names ([naming](CURSEFORGE-CONFIGURATION.md): a vanilla-land city's name, or a CityWorld district's; F3 shows it. `"District 12"` needs `naming.placeFormat` `"District {n}"`). |
+| `environments` | any | `normal`, `nether`, `the_end`. |
+| `land` | `any` | `cityworld` (CityWorld's own land) or `vanilla` (cities in a vanilla world). |
+| `at` | `outdoors` | `outdoors`: on the top of the ground, a roof or a road. `indoors`: on a floor with anything over it within 16 blocks (rooms, basements, car park decks — and the ground under a tree). `anywhere`. Feet and head clear, a solid top underfoot, from 48 below the street to 160 above it (deep vault levels are out of reach). `driveway`: on a schematic's driveway (its `Driveway:` cells and the paving out to the road), facing the road — a car on the condo's forecourt. |
+| `odds` | `1.0` | The chance per chunk that matches. |
+| `count`, `count_max` | `1`, `0` | How many when it does: `count`, or `count` to `count_max`. |
+| `persistent` | `true` | Entities never despawn (`PersistenceRequired`), unless `false` or their data says otherwise. |
+
+- Things are written into the chunk as it generates, the way a saved chunk holds them: an entity is loaded from
+  its data, not spawned, so a mob's random looks (a villager's biome, equipment) are only what its data says — give
+  a guard its gear in the data (`HandItems`, `ArmorItems` on 1.20.1/1.21.1; `equipment` from 1.21.5) — and mods that
+  act on a spawn (Minecraft Comes Alive converting villagers) do not see it.
+- `odds` is per matching chunk: a district has a hundred, so `0.25` on `structure` lots is dozens. A block keeps the
+  `facing` you write; it is not turned to a wall.
+- A car outside a particular build: `{ "vehicle": "car", "schematics": ["Condo"], "at": "driveway" }` — one per
+  condo, on its forecourt, nose to the road.
+- Each file rolls on its own stream from the world seed, the chunk and the file's id: adding or removing a file
+  never moves anything else, and the same seed puts the same things in the same places.
+- The log names every file it read and every one it skipped and why (`CityWorld spawns:`).
 
 ## Data maps: swapping blocks, unlit lights, biome ground
 
