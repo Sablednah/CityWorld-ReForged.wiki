@@ -335,7 +335,7 @@ Two things here are **datapack tags, not settings**, because they are lists of i
 
 | Tag | What it decides |
 |---|---|
-| `#cityworld:allowed` (structure sets) | Which vanilla and mod structures generate. Ships as strongholds, trial chambers, ancient cities, Nether fortresses and bastions, and End cities, plus optional entries for Cataclysm, Dungeon Crawl, Battle Towers and Alex's Caves (used only when those mods are installed). Add another mod's structure set here and it will generate; **an absent or empty tag means none**, so a stripped datapack falls back to CityWorld-only worldgen rather than letting villages loose. |
+| `#cityworld:allowed` (structure sets) | Which vanilla and mod structures generate. Ships as strongholds, trial chambers, ancient cities, Nether fortresses and bastions, and End cities, plus optional entries for Cataclysm, Dungeon Crawl, Battle Towers and Alex's Caves (used only when those mods are installed). Add another mod's structure set here and it will generate; **an absent or empty tag means none**, so a stripped datapack falls back to CityWorld-only worldgen rather than letting villages loose. A set that should generate only when another mod is installed goes in the `cityworld:placed_sets` data map instead (see `structures` below): CityWorld ships vanilla's villages there for Cobblemon. |
 | `#cityworld:cave_pool` (biomes) | Which cave biomes the underground draws from. Ships as deep dark, lush, dripstone, and sulfur caves (Minecraft 26.2+, marked optional so it is simply absent on older versions), plus optional Biomes O' Plenty and Alex's Caves cave biomes. Add a modded cave biome here and it will appear. |
 
 > **Adding another mod's structures — and telling whether it worked.**
@@ -405,6 +405,9 @@ Cave biomes bring their own mobs. The deep dark carries none at all, plus warden
 | `oddsOfAtmInCivic` | `0.333` (1 in 3) | **ATMs: civic**: the chance each ground-floor chunk of a city hall or courthouse has a cash machine against an inside wall, from `#cityworld:fittings/atm`. Only when a mod supplies one ([Modernlife](https://www.curseforge.com/minecraft/mc-mods/modernlife)'s ATM is listed); none otherwise. |
 | `oddsOfAtmInShops` | `0.125` (1 in 8) | **ATMs: shops**: the same, per ground-floor chunk of a shop. |
 | `oddsOfAtmInMalls` | `0.2` (1 in 5) | **ATMs: malls**: the same, per chunk of a shopping mall's ground floor. |
+| `oddsOfPokecenter` | `0.018` (1 in 55) | **Pokémon Centers** (*with Cobblemon*): per road-fronting building chunk of a lowrise, midrise or highrise district, a one-chunk Pokémon Center — the healing machine behind the counter, a nurse, PCs, beds upstairs, a pasture out the back, a Poké Ball on the roof, chests on `cityworld:chests/pokecenter`. Only rolled while `#cityworld:fittings/healing_machine` has a block in it (Cobblemon's `healing_machine`; a pack can point it at another mod's), so a world without Cobblemon plans exactly as before. `/cityfind pokecenter`. |
+| `oddsOfGym` | `0.048` (1 in 21) | **Pokémon gyms** (*with Cobblemon*): per building chunk of a municipal district, a two-storey gym typed by position (fire, water, grass, electric, rock, ice, psychic, fighting — the arena in the type's colour with its gem block at the heart), bleachers, a challengeable gym leader with a typed party (a Cobblemon NPC of class `cityworld:gym_leader_<type>`), prize chests on `cityworld:chests/gym`. Same guard as the Centers. `/cityfind gym`. |
+| `gymLeaderLevel` | `25` | **Gym leader level** (*with Cobblemon*): the gym leaders' level — their party of three to five is rolled from the gym's typed pool at that level when you challenge them. |
 | `bankPlazaRadius` | `2` | **Bank plaza (Modernlife)**, *1.20.1 only, the one version Modernlife ships for*: with Modernlife installed, a new world's spawn sits on a paved town square this many chunks out (2 = 80 blocks: paving, street lamps, benches, planters) so the bank Modernlife builds beside a new player lands on the square instead of on top of a shop. 2 is the smallest at which Modernlife's own flat-land check passes where the player lands. The city's roads run up to its kerb. `0` for none. Decided when the world is created. |
 
 ### `structures` — which vanilla and mod structures this world places
@@ -420,7 +423,15 @@ what the Structures page of the Customize screen writes.
 | `wildernessOnly` | `false` | Keep every placed set to the wild: a structure never starts in a platmap the city plans to build (a district of any kind, farms and outland included) — so a pond or ruin structure cannot cut a city in two. Strongholds are never affected: the eyes of ender point at their ring whether or not one stands. Set by set instead, a datapack tags `#cityworld:wilderness_only` (structure sets; Arboria's lakes ship in it). |
 
 Ids are sets (`data/<namespace>/worldgen/structure_set/`), not single structures. An id whose mod is not installed
-is ignored. A structure still only appears where its biomes exist. The Nether and the End follow the overworld's
+is ignored.
+
+**With Cobblemon installed**, vanilla's villages (Cobblemon's Pokémon Centers are village houses) and Cobblemon's own
+ten structure sets (habitats, ruins, Gimmighoul towers, fishing boats, shipwreck coves) are placed as well, and kept
+to the wild. That comes from the data map `data/cityworld/data_maps/worldgen/structure_set/placed_sets.json`, whose
+entries carry a `neoforge:conditions` `mod_loaded` guard — the thing a tag entry cannot say. A pack can add its own
+entries: `"minecraft:woodland_mansions": { "neoforge:conditions": [{ "type": "neoforge:mod_loaded", "modid": "mymod" }],
+"value": { "allow": true, "wild": true } }` (`allow` defaults true, `false` takes a tagged set away; `wild` defaults
+false). The Structures page shows the result as the set's default tick, and `allow`/`deny` above still win. A structure still only appears where its biomes exist. The Nether and the End follow the overworld's
 lists. Cities keep clear of whatever is placed.
 
 ### `subways` — a metro under the city (MODERN and APOCALYPSE; forced off elsewhere)
