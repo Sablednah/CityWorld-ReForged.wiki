@@ -60,8 +60,9 @@ in its data, or `lithostitched` in its dependencies.
   surface-rule injectors). They do nothing on CityWorld's land, which has its own terrain; on vanilla land they
   usually work because CityWorld builds a real vanilla generator there.
 - **Structures a biome mod places in its biomes.** They are placed by vanilla's structure system and reserved for
-  by CityWorld, but a pond or ruin structure landing in a city still cuts it in two unless it is kept to the wild —
-  see "Structures only in the wild".
+  by CityWorld. From 7.3 a new world keeps every structure to the wild, so none lands in a city; in an older world
+  a pond or ruin structure landing in a city still cuts it in two unless it is kept to the wild — see "Keep a
+  mod's structures out of the city".
 
 ## The settings that steer it
 
@@ -74,7 +75,8 @@ All in the `world` group unless noted ([full reference](Configuring-CityWorld#fu
 | `moddedBiomeGrain` | `64` | The cell, in blocks, a mod's biome is decided for. Bigger = larger, bolder patches; `1` = the old per-column look (slivers). |
 | `packPreset` | `"minecraft:normal"` | The world preset CityWorld reads the pack's overworld from. Vanilla land takes its terrain and biomes from it; CityWorld's land offers its foreign biomes. Name another preset if your pack's is not `minecraft:normal`; blank reads none. |
 | `cities.vanillaTerrain` | `false` | Vanilla land. |
-| `structures.wildernessOnly` | `false` | Keep every placed structure set out of the built platmaps (`structures` group). |
+| `structures.wildernessOnly` | on in a world made with 7.3+, off in an older one | Keep every placed structure set out of the built platmaps (`structures` group). |
+| `structures.placeAll` | the same | Place every installed structure set but mineshafts, a biome mod's included, instead of only the sets in `#cityworld:allowed`. |
 
 ## Datapack recipes
 
@@ -89,8 +91,9 @@ A datapack goes in the world's `datapacks/` folder (or a mod's `data/`). Paths b
 ```
 
 A set listed here never starts in a platmap the city plans to build, in either land. Arboria's five lake sets ship in
-this tag already. (`structures.wildernessOnly: true` does it for every set at once; strongholds are never touched,
-because the eyes of ender point at their ring whether or not one stands.)
+this tag already. (`structures.wildernessOnly: true` does it for every set at once, and is the default for a world
+made with 7.3 or later; strongholds are never touched, because the eyes of ender point at their ring whether or not
+one stands.)
 
 ### Force a biome CityWorld's climate never picks
 
@@ -125,6 +128,57 @@ land offers its foreign biomes.
 
 `world.useModdedBiomes: false` — CityWorld's own palette only, on its own land. On vanilla land the biome mod owns the
 map; remove the mod or its datapack instead.
+
+## Terrain mods (vanilla land only)
+
+A mod or datapack that reshapes the overworld — its noise, its density functions, its world preset — changes
+**vanilla land**, where CityWorld builds its cities on vanilla's terrain. It cannot change CityWorld's own land,
+which is not made from vanilla's noise at all. Measured on 1.21.1 with vanilla land on
+(`"cities": { "vanillaTerrain": true }`):
+
+| Mod | Result |
+|---|---|
+| Continents | Works. Oceans went from 30% to 65% of a 16,000-block survey, and cities stand on the continents. |
+| Lithosphere (with Lithostitched) | Loads and generates without errors. Not walked in game. |
+| Biolith | Works: its biome placements apply. A biome id it cannot find stops the world from loading, so check the spelling (`minecraft:stony_shore`, not `stony_shores`). |
+| Natural Temperature | Works: its latitude bands are there. |
+| All of those with TerraBlender, Biomes O' Plenty, Featurify and Noisium | Works together. |
+| Terrarium Expanded | Works once its preset is named: see below. |
+| Abyssia | Loads, but its deep sea needs its own world type and does not appear in a CityWorld world. A Default world with Abyssia still has the CityWorld dimension (`/cityworld`). |
+
+### Terrarium Expanded: cities on its Earth
+
+Terrarium Expanded (1.21.1 and 1.21.11) keeps its Earth in a world preset of its own. From 7.3, pick it when you
+create the world: CityWorld world type, **Customize**, and under **Land** set **Terrain from** to Terrarium's
+Earth. That switches Land to "Vanilla, cities apart" and sets **Highway reach** to "next city only" for you (see
+the timings below). **Terrain from** lists every installed world type with ordinary terrain, so the same row picks
+Amplified, Large Biomes or another mod's world.
+
+On a server, or in a pack, the same thing in the world settings:
+
+```json
+"world": { "packPreset": "terrarium_expanded:earth" },
+"cities": { "vanillaTerrain": true }
+```
+
+- **Spawn** (from 7.3). Terrarium moves the spawn on every start, and in a world type it does not recognise as its
+  own it moves it to block 0, 0, which on its Earth is open sea. CityWorld puts it at the point Terrarium's own
+  preset names instead (East Africa by default).
+- **The first minutes are slow, once.** Terrarium fetches its map from the internet as terrain is first read, and
+  CityWorld reads terrain a long way out to decide where cities stand and which of them a highway joins. Measured
+  for the first chunks at spawn on a fresh install: about six and a half minutes and 430 MB of map at the default
+  settings; about three and a half minutes and 170 MB with `"cities": { "highways": { "reach": 1 } }` (a highway
+  joins next-door cities only, which on an Earth this full of cities loses little); about half a minute once the
+  map is stored. New ground far from any you have visited fetches again, less each time. On 1.21.1, where the game
+  prepares the spawn area as the world starts, that wait is the start itself: under two minutes with `reach` 1.
+  Before 7.3 a world's creation took eight to nine minutes on either version, searching the sea at 0, 0 for
+  somewhere to spawn.
+- **Roads** (from 7.3). Terrarium puts its own ground and water back late in generation; CityWorld draws its
+  highways again after that, so they keep their surface and their bridges over the sea. A highway through one of
+  Terrarium's lakes or rivers is a dry cut with a low stone wall holding the water back, not a bridge. Chunks
+  inside a city's patch get no vanilla caves on the Earth.
+- **Leave Terrarium's `io.shared_tile_threads` at its default.** Raised to 32, its map server dropped connections
+  and the same start did not finish in fifteen minutes.
 
 ## Checking it worked
 
