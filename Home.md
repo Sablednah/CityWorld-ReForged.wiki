@@ -13,9 +13,14 @@ MinecraftForge on 1.20.1.
 - **[Beginner's guide to datapacks](Beginners-Guide-to-Datapacks)** — never made a datapack? Where one goes
   (single player or server), the folder names that differ between Minecraft versions, the three rules that
   catch everyone, and a first pack that proves yours is being read.
+- **[Make a city of your own](Make-a-City-of-Your-Own)** — from 7.4: a whole city restyled from data, walked through
+  file by file with the CityWorld: Cyberpunk mod as the example.
 - **[Examples](Examples)** — somewhere to start: complete, one-thing-each recipes for adding a block to the
   buildings or taking one out, a building of your own, what spawns in a lot or a schematic, an item in the loot, a
-  zoo animal, villages and other structures, and a setting for a world type.
+  zoo animal, villages and other structures, and a setting for a world type. From 7.4: a room laid out by a file, a
+  world type of your own with its own look and a Customize button, blocks and a mix by district, dressing for
+  walls, alleys, pavements and roofs, a kind of shop, what flies, things as a block of yours, and a mod's utility
+  poles and traffic lights.
 
 ## Advanced configuration
 
@@ -29,6 +34,9 @@ MinecraftForge on 1.20.1.
   fittings, zoos, schematic fit-outs, vehicles, road signs and `cityworld:spawn`.
 - **[Custom Schematics](Custom-Schematics)** — add your own buildings: build it, save it, drop it in the folder for
   the district it belongs in (the folder names, the sidecar's odds and depth, a worked example, loot).
+- **[Building Kinds](Building-Kinds)** — a kind of building from one data file (from 7.4): where it goes and how
+  often, floors, walls, windows, roof, materials, rooms and loot. The fire station and police station are two; a
+  pack changes them, removes them, or adds its own towers, shops and stations.
 - **[Loot Tables](Loot-Tables)** — what the cities' chests hold, how a modpack adds its own items, and every
   table CityWorld uses.
 - **[Biome Mods](Biome-Mods)** — Biomes O' Plenty, Terralith, Regions Unexplored and friends: which kinds work on
