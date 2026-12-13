@@ -98,6 +98,24 @@ switch **Oceans** off in Customize, or in a settings datapack:
 `"rarity": 0.62` instead keeps them but makes them about a third as common. Decide before you explore: changed
 under a world already played, an ocean stops dead at the chunks already made.
 
+**A world that is ruined in places, abandoned in others and still lived in elsewhere** (7.7). In Customize set
+**Zones** to *Mixed* (or one of the other mixes) and pick a **Zone size**; or in a settings datapack, for either
+the CityWorld or the Apocalypse world type:
+
+```json
+{
+  "zones": {
+    "mix": { "standing": 1, "abandoned": 1, "ruined": 2 },
+    "size": 4
+  }
+}
+```
+
+Half the areas are ruined here, a quarter abandoned and a quarter standing, each about 640 blocks across. Leave a
+kind out to have none of it: `{"abandoned": 1, "ruined": 1}` is an apocalypse where some towns simply emptied. On
+vanilla land (cities apart) each city is one zone, whole. A datapack can add kinds of its own, each with its own
+look: see [`zones`](#zones--the-world-dealt-into-areas-that-are-each-drawn-their-own-way-77) below.
+
 **A gentler apocalypse — ruined buildings and roads, but no fire, on a normal green world:**
 
 ```json
@@ -385,6 +403,8 @@ in `server.properties` instead):
 | `roadIntensity` | `1.0` | The same, for decayed **roads**. APOCALYPSE forces `0.4`, DESTROYED `1.1`. |
 | `oddsOfDecayFire` | `0.20` | Fraction of collapse rubble that catches fire. Only bites when `includeFires` is on and the style keeps burning debris (APOCALYPSE never does). DESTROYED forces `0.07` — even 0.2+ reads as a carpet of flame. |
 | `oddsOfPristineRoad` | `0.0` | Chance a road chunk is spared and stays intact, so a ruined grid keeps walkable stretches. APOCALYPSE forces `0.3`. |
+| `vaults` | by style | From 7.7. The great vaults under the wild hills, which only an Apocalypse had. `true` puts them in any world that has bunkers, `false` takes them out of an Apocalypse (it has plain bunkers there instead). Left out: in an Apocalypse, and in a Modern world with ruined [zones](#zones--the-world-dealt-into-areas-that-are-each-drawn-their-own-way-77). Customize: **Vaults**. |
+| `hiddenSpawners` | by style | From 7.7. The zombie spawners hidden in buildings' cellars, some sealed under the floor, which only an Apocalypse had. `true` or `false` says so for the whole world. Left out: in an Apocalypse, and in the ruined areas of `zones`. Customize: **Cellar spawners**. |
 
 ### `caves` — the underground: cave biomes and structure caverns
 
@@ -579,9 +599,10 @@ lowrise districts (the mall keeps its own whatever these say).
 | Setting | Default | What it does |
 |---|---|---|
 | `vanillaTerrain` | `false` | **Land: vanilla** in Customize. The land is vanilla's throughout (its biomes, mountains, rivers and structures), and CityWorld builds cities on it like villages: one per `spacing`-block cell, each on its own level, with quays and natural banks where a river runs through. Modern-family and Classic styles; a style that is its own terrain (floating, flooded, dunes, astral, maze, nature, metro) ignores it. |
-| `spacing` | `2048` | Blocks between cities in a vanilla world (one city per cell this wide). `1024`–`16384`. The whole city and its blend ring into the land must fit in its cell, so the spacing caps the size: `1024` fits 4 districts across, `1536` 6, `2048` 9, and a city *d* across needs about 179 × *d* + 284 blocks. |
+| `spacing` | `2048` | Blocks between cities in a vanilla world (one city per cell this wide). `1024`–`16384`. The whole city and its blend ring into the land must fit in its cell, so the spacing caps the size: `1024` fits 4 districts across, `1536` 6, `2048` 9, and a city *d* across needs about 179 × *d* + 284 blocks. **With a settlement map** (real-world cities, the Terrarium add-on) in a world made with 7.7 or later, the spacing does not cap the size: a town is as big as the map has it, up to `settledLargest` across, and reaches into the cells beside it, so a close spacing gives many towns without cutting the big cities down. |
 | `districts` | `3` | How many districts across a vanilla-world city is. `1`–`8`. In a world made with 7.0 or later a size too big for the spacing is built as the biggest that fits (Customize's **City size** shows "(N fit)" in gold); before 7.0 that city was not built at all. |
 | `districtsVariance` | `1` | How much each city's size varies from `districts`, plus or minus. `0`–`3`. |
+| `settledLargest` | `16` | From 7.7. **Biggest real city** in Customize. With a settlement map (real-world towns: the Terrarium add-on), in a world made with 7.7 or later: the most districts (160 blocks each) across a city is built. A city is as big as the map has it up to this. `1`–`64`; London at Terrarium's zoom 12 is about 16 across. |
 | `levelRange` | `40` | How far above CityWorld's street level (y 64) a vanilla-world city may stand, to sit on the land around it. `0`–`120`. |
 | `maxWater` | `0.35` | The share of a candidate site that may be under the sea. A city fills that part in to its own level, so a coastal city takes a bite out of the ocean; `0` keeps cities off the water (the site is judged on a grid of points, so an inlet narrower than the grid can still be filled). **Sea under a city** in Customize (from 7.3.1). |
 | `districtMix` | `{}` | From 7.4. Re-deals districts, for a world type that wants a different city: `{ "farm": { "industrial": 2, "lowrise": 1 } }` turns every farm district into industry two times in three and lowrise the third. CityWorld's own rule (how wild the ground is; on vanilla land, how far from the city's middle) still decides where each district falls, and a district the mix does not name is left alone. Names: `highrise`, `midrise`, `lowrise`, `municipal`, `industrial`, `construction`, `neighborhood`, `farm`, `park`, `outland`, `nature`, `shopping`; weights are whole numbers; a district may name itself to keep a share. On both lands. `-Dcityworld.probe=survey:schematics:12` prints the districts a settings entry gives over 576 platmaps. Datapack only. **`shopping`** (7.4) is a district nothing deals by itself: a mid-rise quarter where three buildings in four are stores. Name it here (`{ "midrise": { "midrise": 5, "shopping": 1 } }`) and palettes, spawn files and schematics can make it a place of its own. |
@@ -763,6 +784,33 @@ Each list is empty by default (= keep the built-in bag). List entity ids to **re
 | `vagrants` | The Wanderers: strays out of town (see `spawnVagrants`). |
 | `sewers` / `mine` / `bunker` | What lurks in each. |
 | `waterPit` / `lavaPit` | What's dropped in water pits/cisterns, and lava pits. |
+
+### `zones` — the world dealt into areas that are each drawn their own way (7.7)
+
+| Setting | Default | What it does |
+|---|---|---|
+| `mix` | none | Which kinds of zone the world is dealt into, and in what shares: `{"standing": 1, "abandoned": 1, "ruined": 2}` (weights: half the areas are ruined here). CityWorld's own three are **standing** (as built, nothing overgrown, people at home), **abandoned** (as built but overgrown, nobody home; the animals stay) and **ruined** (decayed and overgrown, with what an Apocalypse brings: wrecked car parks, malls and subway, junk loot, no parked cars, cellar spawners). A datapack adds kinds of its own, named by their full id (`"yourpack:elves": 1`): see below. Left out: every installed zone that asks for a share (none, unless such a pack is installed). `{}`: no zones, whatever is installed. With no zones the world is what `includeDecayedBuildings`, `includeDecayedRoads` and `overgrowth` make it; inside a zone that has a state, those three are answered by the zone. Customize: **Zones**. |
+| `size` | `4` | How far across an area is, in districts, 1 to 32 (a district is 160 blocks, so 4 is about 640 blocks). An area is whole districts: no building is half in one. Customize: **Zone size**. |
+| `by` | `"auto"` | What a zone follows. `"area"`: patches of districts, whatever stands on them. `"city"`: on vanilla land (`cities.vanillaTerrain`) each city is one zone, whole, and the wild between cities is none. `"auto"`: by city on vanilla land, by area on CityWorld's own. Customize: **Zones follow**. |
+
+For the CityWorld (Modern) and Apocalypse world types. In a Modern world a ruined area decays as an Apocalypse does
+(`buildingIntensity` 0.5, `roadIntensity` 0.4, `oddsOfPristineRoad` 0.3, no burning rubble) unless you have set
+those yourself. F3 names the zone you stand in.
+
+**Zones of your own.** A kind of zone is one small file in a datapack,
+`data/<namespace>/cityworld/zone/<name>.json`:
+
+```json
+{ "look": "fire_nation", "state": "standing", "weight": 1 }
+```
+
+`look` is the same name a world type's `world.look` carries: inside the zone every palette, block pool, building
+kind, room, spawn, shop and wrap file made for that look is used, and outside it none of them is (PALETTES.md,
+"Zones: a look by place"). `state` is `standing`, `abandoned` or `ruined`; leave it out and the place is as the
+world's own settings make it. `weight` is the zone's share in any world whose settings name no `mix`, so a pack
+that ships zones with weights themes new worlds as soon as it is installed; leave it out (0) and only a world
+that names the zone in its `mix` has it. So four files with four looks make each city of a cities-apart world an
+earth, fire, water or air city, and three make a continent of elf, dwarf and orc lands.
 
 ### `addons` — settings for add-on mods (7.5)
 
