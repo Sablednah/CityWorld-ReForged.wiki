@@ -1097,6 +1097,65 @@ its furniture pools (`look/fire/furniture/...`), rooms, spawn files, shop kinds 
 
 **Check:** F3 shows `zone elements:fire  look fire` as you walk into one.
 
+## 25. Roads of your own: cobbled lanes, a red-brick high street (8.0)
+
+A road kind is one file: where it goes, and what it is made of. Any part you leave out stays the world's own.
+
+Cobbled side streets among the houses, `data/oldtown/cityworld/road/cobbled_lane.json`:
+
+```json
+{
+  "where": { "tiers": ["side"], "districts": ["neighborhood", "lowrise"] },
+  "surface": { "minecraft:cobblestone": 5, "minecraft:mossy_cobblestone": 1, "minecraft:andesite": 2 },
+  "sidewalk": "minecraft:stone_brick_slab",
+  "markings": false,
+  "signals": false,
+  "width": 6,
+  "verge": { "minecraft:grass_block": 5, "minecraft:moss_block": 1 }
+}
+```
+
+`width` and `verge` are from 8.0: the lane is six blocks wide instead of ten, with two of grass and moss each side
+between its kerb and the pavement. Leave both out for a road of the full width.
+
+A brick high street on every main road in town, `data/oldtown/cityworld/road/high_street.json`:
+
+```json
+{
+  "where": { "tiers": ["main"], "districts": ["lowrise", "midrise", "shopping", "municipal"] },
+  "surface": "minecraft:bricks",
+  "lines": "minecraft:smooth_quartz",
+  "sidewalk": "minecraft:polished_andesite"
+}
+```
+
+A kind that asks for more wins, so these two (a tier and districts) beat CityWorld's own `lane`, which asks the
+same of a neighbourhood: to be sure, give yours a look or a style as well, or replace CityWorld's file with one of
+the same id (`data/cityworld/cityworld/road/lane.json`). Roads for a zone are the same file with
+`"looks": ["fire"]` or `"states": ["ruined"]` under `where`: a ruined zone's streets can be cracked stone while
+the standing city next door keeps its asphalt.
+
+A boulevard through the smart end of town (8.0): a road wider than the street, in two halves with a planted
+strip and a hedge down the middle, `data/oldtown/cityworld/road/boulevard.json`:
+
+```json
+{
+  "where": { "tiers": ["main"], "districts": ["highrise", "midrise"], "looks": ["oldtown"] },
+  "surface": "minecraft:polished_deepslate",
+  "sidewalk": "minecraft:polished_andesite",
+  "flush": true,
+  "width": 14,
+  "median": { "width": 2, "block": "minecraft:grass_block", "rail": "minecraft:azalea_leaves", "lamps": true }
+}
+```
+
+`width` 12 or 14 takes a block or two from each pavement, and `median` makes it a dual carriageway with a lamp in
+the middle of every chunk. It is drawn so where the road runs straight; at a junction it is the street of ten
+blocks again. CityWorld's own `highway` kind is this, in grass, for one country main road in three
+(`"tiers": ["highway"]`; setting `roads.kinds.highwayEvery`).
+
+**Check:** F3 shows `road kind oldtown:cobbled_lane (side)` as you stand on one.
+
 ## Checking that a pack is being read
 
 - **The log** at world start: `CityWorld spawns:`, `CityWorld fit-outs:`, `SchematicLibrary: indexed` and the

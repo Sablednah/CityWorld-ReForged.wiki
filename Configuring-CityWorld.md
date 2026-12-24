@@ -531,14 +531,21 @@ lists. Cities keep clear of whatever is placed.
 
 | Setting | Default | What it does |
 |---|---|---|
-| `enabled` | `true` | A station in every urban district — a ticket hall beside a road, switchback stairs down to twin-track platforms 24 blocks under the street — and tunnels to the first station along its row or column up to six districts away, so lines cross the countryside between city clusters. East-west lines run on the upper level, north-south lines eight blocks lower, so lines never junction; a station on both is an interchange with stairs between its halls, and one with a single line each way joins them in a sloped loop instead of two dead ends. Lit, ringed in brick, powered rails so a cart runs the line. Stations announce as the landmark kind `subway` (off by default). |
+| `enabled` | `true` | **Metro** in Customize (On / Off). A station in every urban district — a ticket hall beside a road, switchback stairs down to twin-track platforms 24 blocks under the street — and tunnels to the first station along its row or column up to six districts away, so lines cross the countryside between city clusters. East-west lines run on the upper level, north-south lines eight blocks lower, so lines never junction; a station on both is an interchange with stairs between its halls, and one with a single line each way joins them in a sloped loop instead of two dead ends. Lit, ringed in brick, powered rails so a cart runs the line. Stations announce as the landmark kind `subway` (off by default). |
 | `spawners` | `true` | In a ruined (APOCALYPSE) world, sewer-mob spawners in niches in the tunnel walls. |
-| `stops` | `true` | **Train stops** in Customize. With Improvement Minecarts installed (mod or datapack), each platform track gets a stop: a lapis block under the rail mid-platform (gold at the end of a line, where a train reverses) and a sign with the station's name beside it, which the mod announces. Without the mod nothing is drawn. |
-| `oddsOfTrain` | `0.5` (1 in 2) | **Parked trains** in Customize. With a train mod that supplies one (Choo Choo; the entity tag `#cityworld:subway/locomotive`), the chance a station has a train standing at one platform, coupled and facing out. Without one, nothing is rolled. |
-| `smoothBends` | `true` | **Smooth bends** in Customize. With Slash Rails installed, every subway bend is smoothed the first time it is generated, as its Track Smoother would do it: carts ride round the curve instead of zig-zagging. The mod keeps the smoothing in the world's save; breaking or reshaping a rail undoes that run, and the Track Smoother redoes it. Without Slash Rails nothing happens, and **nothing happens while Choo Choo is installed** either: a Choo Choo locomotive cannot drive on smoothed track, so the bends stay as staircases (the log says so once). |
+| `stops` | `true` | **Metro stops** in Customize (Mod support). With Improvement Minecarts installed (mod or datapack), each platform track gets a stop: a lapis block under the rail mid-platform (gold at the end of a line, where a train reverses) and a sign with the station's name beside it, which the mod announces. Without the mod nothing is drawn. |
+| `oddsOfTrain` | `0.5` (1 in 2) | **Metro parked trains** in Customize (Mod support). With a train mod that supplies one (Choo Choo; the entity tag `#cityworld:subway/locomotive`), the chance a station has a train standing at one platform, coupled and facing out. Without one, nothing is rolled. |
+| `smoothBends` | `true` | **Smooth bends** in Customize. With Slash Rails installed, every subway bend is smoothed the first time it is generated, as its Track Smoother would do it: carts ride round the curve instead of zig-zagging. The mod keeps the smoothing in the world's save; breaking or reshaping a rail undoes that run, and the Track Smoother redoes it. Without Slash Rails nothing happens, and **nothing happens while Choo Choo is installed** either: a Choo Choo locomotive cannot drive on smoothed track, so the bends stay as staircases (the log says so once). A railway between cities (`cities.railways`) has its bends and diagonals smoothed the same way. |
 | `trainCarriages` | `2` | How many carriages a parked train has behind its locomotive (0 to 8; fewer when the platform runs out). |
 | `electric` | `true` | **Electric line** in Customize. With Railcraft Reborn installed, a subway that is not a ruin is laid all in its **electric track** (booster, buffer stop and locking track too, where the mod has an electric one), and each station hall has two **nickel-zinc batteries** at the foot of its middle pillars, one against each track, so the batteries, both tracks and the tunnels on to the next stations form one charge network. An **electric locomotive** may be waiting at a station (shut down: open it and set it running), under the same `oddsOfTrain`; with Choo Choo installed too, a coin decides which kind a station gets. Apocalypse ruins stay unpowered, on abandoned track. Without Railcraft nothing changes. |
 | `stationCharge` | `20` | How much charge the city puts into each station battery every tick while the station is loaded (0 to 100000; 0 = none: the batteries start empty and stay as players leave them). A running electric locomotive draws about 10 a tick, so the default keeps a line with a train on it charged and fills an empty battery (150,000) in about six minutes. The batteries are ordinary Railcraft batteries: a player's own generators can charge them as well. |
+| `track` | `"auto"` | **Metro track** in Customize (Mod support, shown when a train mod's track is installed). **Minecraft 1.21.1 only for now; worlds made with road styles (8.0 and later).** What the subway's lines are laid in. `"auto"`: the track of an installed train mod that CityWorld can lay, Minecraft Transit Railway first (its London Underground trains suit the tunnels), then Create, otherwise minecart rails. `"vanilla"`: minecart rails with powered rails, whatever is installed. `"mtr"`: Minecraft Transit Railway's rails, one MTR station a station (both levels of an interchange are one station), its platform block along each platform edge. `"create"`: Create's track, a Create station block on each track of each hall. A mod's track asked for while the mod is not installed is minecart rails. The network keeps the track it was begun in, so adding or taking away a mod later never leaves it half one and half the other. |
+| `bendRadius` | `32` | **Minecraft 1.21.1 only for now.** Where the subway is in a train mod's track: the radius, in blocks along the line's middle, of the long curves a line takes from one row (or column) of the city to the next (12 to 40). A line without room for one of 12 keeps a tight bend in one chunk. Changes only lines in chunks not yet made. |
+| `loops` | `"wide"` | **Metro loops** in Customize (shown when a train mod's track is installed). **Minecraft 1.21.1 only for now.** Where the subway is in a train mod's track: the loop joining an interchange's two levels. `wide`: two wide curves round the eight chunks beside the station, where they are free (else the halls end in buffers); `tight`: the old loop of quarter circles round the station's corner; `none`: buffers at every interchange. |
+| `trains.service` | `"both"` | **Metro trains** in Customize (On / Off, as Mainline trains). **Minecraft 1.21.1 only for now.** The metro's trains in a train mod's track: `both` (a train to drive on the first track, one to a timetable on the second), `timetable`, `drive`, `none`. |
+| `trains.mtrCars` | `["london_underground_1995_cab_3"]` | Minecraft Transit Railway: the cars of a metro train, by MTR's vehicle id. |
+| `trains.carriages` | `2` | Create: carriages of a metro train (1 to 3; fewer where the platform is short). |
+| `trains.siding` | `26` | Minecraft Transit Railway: the length in blocks of each metro track's siding, where its train is kept (0 = no MTR trains on the metro). The cars must fit it. |
 
 ### `roads` — road signs, bridges and parked vehicles (Macaw's Roads and Streets, Macaw's Bridges, Immersive Vehicles; nothing without them)
 
@@ -580,6 +587,62 @@ has one at a kerb.
 | `fuel` | `1000` | The most fuel a parked vehicle has in its tank, in millibuckets: lava for Immersive Vehicles (its stock fuel), bio diesel for Ultimate Car Mod. Each vehicle gets a random amount between `fuelMin` and this. `0` parks them all dry (the gas stations' pumps are full). |
 | `fuelMin` | `0` | The least fuel a parked vehicle has. |
 
+`kinds` is a group of its own (8.0): **roads by district**, and the street grid's main roads. What each kind of
+road is made of comes from data files (`data/<namespace>/cityworld/road/`, see *Kinds of road* in Building
+Palettes); these settings say whether a world lays them and how its grid is dealt.
+
+```json
+"roads": { "kinds": { "enabled": true, "mainSpacing": 3, "mainJitter": 1, "missingStreets": 1.0, "narrowRoads": true, "highwayEvery": 3 } }
+```
+
+| Setting | Default | What it does |
+|---|---|---|
+| `enabled` | by the world's age | **Road styles** in Customize. Roads by district: dirt tracks through farmland and the wild, lanes among the houses, concrete in industry, and whatever road kinds a datapack adds. From 8.0 car parks and drives are paved as the road they open onto. Left out: on in a world made with 8.0 or later, off in an older one (whose new chunks keep its one road). `false`: every street the same, as before 8.0. `true` in an older world switches it on for chunks not yet made, and with it 8.0's streets over water. |
+| `mainSpacing` | `3` | A main road every this many lines of the street grid (a line is five chunks from the next), on both axes. `1`: every street is a main road. 1 to 16. |
+| `mainJitter` | `1` | How far the seed may move each main road from an even spacing, in lines, so they are not ruler-regular. `0`: evenly spaced. |
+| `missingStreets` | `1.0` | **Missing streets** in Customize. How often a quiet district (houses, low and mid rise, shops, construction) leaves one of its inner streets out, as a share of CityWorld's own odds: `0` never, `1` as it has always been, up to `4`. With road kinds on, a main road is never left out. This one applies to worlds of any age. |
+| `narrowRoads` | `true` | **Narrow roads** in Customize (from 8.0). A road kind may be narrower than the ten blocks every street was (its `width`), with a verge each side: CityWorld's own lanes, farm and country tracks and park drives are 6 wide, the main roads through farmland and the wild 8. `false`: every road is the full width, whatever its kind says. |
+| `highwayEvery` | `3` | **Highways** in Customize (from 8.0). One main road in every this many is a highway: a dual carriageway with a median where it crosses farmland and the wild, a main road in town, at junctions, in tunnels and on bridges. `0` for none. A road kind for the `highway` tier says what it is made of. Needs `narrowRoads`. |
+| `railways.enabled` | `false` | **Mainline railways** in Customize (On / Off; from 8.0; the same row as `cities.railways.enabled`: it turns both). Railways between the towns of CityWorld's own land: lines along the grid from station to station, with level crossings over the streets, viaducts over water and tunnels through hills. Needs road styles by district (a world made with 8.0 or later). The "Cities apart" land has its own railways, `cities.railways`. The track they are laid in (rails, Create's track or MTR's rails) is `cities.railways.track`, the same setting as the railways between cities (Minecraft 1.21.1 only for now). |
+| `railways.every` | `4` | About one row of districts in this many has a west-east line, and one column in this many a north-south line (1 to 16). A district is 160 blocks across. Never two lines in neighbouring rows from 3 up. |
+| `railways.northSouth` | `true` | Whether there are north-south lines as well as west-east ones. Off: no line ever crosses another. |
+| `railways.stationEvery` | `4` | Along a line the districts are taken this many at a time (2 to 16), and the most built-up town district of each group gets the station. Lower: more stations, closer together. |
+| `railways.longestRun` | `24` | The furthest apart, in districts, two stations may be and still be joined (2 to 96). 24 is 3,840 blocks. |
+| `railways.longestViaduct` | `640` | The widest stretch of open water, in blocks, a line will cross on one viaduct (0 to 4096). A line that would need a longer one is not built. 0: no line crosses water more than a chunk wide. |
+| `railways.doubleTrack` | `5` | A line has two tracks where the town at either end counts this many town districts among the nine round its station (1 to 9); 0: every line is a single track. |
+| `railways.poweredEvery` | `24` | A powered rail on a redstone block every this many rails (8 to 96). There is always one either side of a street, since none is laid in the street itself. |
+| `railways.gates` | `true` | Barrier posts, lamps and warning signs at a level crossing. `false`: the rails cross the road with only the stop lines. |
+| `railways.arches.enabled` | `true` | The line runs on a viaduct through built-up districts. `false`: on the ground everywhere, with a level crossing at every street. |
+| `railways.arches.rise` | `8` | How high the track is over the streets, in blocks (7 or 8). Eight leaves five blocks of air over a road under the girders. |
+| `railways.arches.gap` | `1` | The line stays up across this many districts that are not built-up when a built-up one follows, instead of coming down and going straight back up. |
+| `railways.arches.share` | `0.5` | The share of towns a line passes through where it is up on the viaduct (0 to 1). The others keep it on the ground, with a level crossing at every street. One answer for each run of built-up districts along a line; the densest are likelier to be raised, thin neighbourhoods likelier to be on the ground. `1`: a viaduct through every town. `0`: none. |
+| `railways.arches.units` | `{"shop": 4, "office": 2, "workshop": 2, "lockup": 1, "open": 1}` | What stands in the arches, by weight. Leave a kind out (or give it 0) to have none of it; `{"open": 1}` leaves every arch empty. |
+| `railways.arches.shuttered` | `0.2` | The share of shops, offices and workshops that are shut behind a roller shutter (0 to 1). A lock-up always is. |
+| `railways.arches.lampEvery` | `2` | A lamp hangs on every this-many-th pier along the footway. |
+| `railways.panelEvery` | `6` | Through an industrial district the metal fence along the line has a panel from `#cityworld:rail/industrial_panel` at about one block in this many, where a pack has put anything in that tag. `0`: no panels. |
+| `railways.arches.industrialUnits` | `{"workshop": 5, "lockup": 4, "open": 1}` | What stands in the arches of an industrial district, by weight, the same kinds as `arches.units`. There a workshop is a machine shop and a lock-up is storage. |
+| `railways.arches.rampChunks` | `2` | How many chunks a ramp between the ground and the viaduct takes: `2` is a block up in every four, `1` a block in every two. |
+| `railways.joinSubway` | `0.5` | The share of the stations in a district with a subway that have the subway station built beside them, a door from one to the other (0 to 1). `0`: never; every such station has a board giving the way instead. |
+| `railways.oneBuilding` | `0.5` | Of the stations that have the subway built beside them (`joinSubway`), the share that are one building with it (0 to 1): the subway's hall in the station kind's materials, wall to wall with the station's building and a doorway between where it has one. `0`: every joined pair is two buildings with a door from the square. |
+| `highways.enabled` | `true` | **Highways between towns** in Customize (from 8.0). On CityWorld's own land, a highway's line goes on across the gap between two towns that the streets do not join: a tunnel through the hills, a bridge over the water, a dual carriageway across open ground. Needs road styles by district (a world made with 8.0 or later). `false`: a highway stops at the edge of each town, as before. |
+| `highways.mainRoads` | `false` | `true`: every main road's line crosses the gaps too, not only the highways'. Many more roads across the wild. |
+| `highways.longestGap` | `1280` | The longest gap, in blocks from the town's last junction to the next town's first, a highway will cross (160 to 4096). A district is 160 blocks across. |
+| `highways.longestBridge` | `640` | The widest stretch of open water, in blocks, a highway will cross on one bridge (0 to 768). A gap that would need a longer one is left as it is. 0: no highway across water more than a chunk wide. |
+| `highways.townReach` | `3` | A gap is joined only where a town lies within this many districts of each end, along the level ground beyond it (1 to 8). |
+| `highways.giveWay` | `false` | `true`: where a structure (a ruined portal, a shipwreck, a village) would stand on a highway between towns, the highway is not built and the structure is. `false`: the highway is built and the structure is left out; one wholly underground (a stronghold, trial chambers) stays. |
+
+The `railways.*` rows are a group inside `roads.kinds` (a railway on CityWorld's own land; the "Cities apart" land has its own, `cities.railways` below). Example, in a world settings file:
+
+```json
+{
+  "roads": {
+    "kinds": {
+      "railways": { "enabled": true, "every": 3, "stationEvery": 4 }
+    }
+  }
+}
+```
+
 `carParks` is a group of its own: car parks in place of a building, in the modern family's highrise, midrise and
 lowrise districts (the mall keeps its own whatever these say).
 
@@ -603,6 +666,8 @@ lowrise districts (the mall keeps its own whatever these say).
 | `districts` | `3` | How many districts across a vanilla-world city is. `1`–`8`. In a world made with 7.0 or later a size too big for the spacing is built as the biggest that fits (Customize's **City size** shows "(N fit)" in gold); before 7.0 that city was not built at all. |
 | `districtsVariance` | `1` | How much each city's size varies from `districts`, plus or minus. `0`–`3`. |
 | `settledLargest` | `16` | From 7.7. **Biggest real city** in Customize. With a settlement map (real-world towns: the Terrarium add-on), in a world made with 7.7 or later: the most districts (160 blocks each) across a city is built. A city is as big as the map has it up to this. `1`–`64`; London at Terrarium's zoom 12 is about 16 across. |
+| `riverWalls` | `8` | From 8.0, in a world made with 8.0 or later. Where a city stands this many blocks or more above its river (the bank or the water at the edge of a built lot), the drop is a stone-brick retaining wall with buttresses and a coping, from the river's bed up to just over the street, and not a face of bare rock. A mooring or a loading quay keeps its open side. `0` for no walls; `1`–`64`. |
+| `riverQuays` | `2` | From 8.0, in a world made with 8.0 or later. Where a built lot stands this many blocks or more above the water or the bank beside it, and less than `riverWalls`, its edge is a plain stone-brick quay from the river's bed to the city's ground: no coping, no buttress. A promenade or a mooring has its own quay wall and is left alone. `0` for none; `1`–`64`. |
 | `levelRange` | `40` | How far above CityWorld's street level (y 64) a vanilla-world city may stand, to sit on the land around it. `0`–`120`. |
 | `maxWater` | `0.35` | The share of a candidate site that may be under the sea. A city fills that part in to its own level, so a coastal city takes a bite out of the ocean; `0` keeps cities off the water (the site is judged on a grid of points, so an inlet narrower than the grid can still be filled). **Sea under a city** in Customize (from 7.3.1). |
 | `districtMix` | `{}` | From 7.4. Re-deals districts, for a world type that wants a different city: `{ "farm": { "industrial": 2, "lowrise": 1 } }` turns every farm district into industry two times in three and lowrise the third. CityWorld's own rule (how wild the ground is; on vanilla land, how far from the city's middle) still decides where each district falls, and a district the mix does not name is left alone. Names: `highrise`, `midrise`, `lowrise`, `municipal`, `industrial`, `construction`, `neighborhood`, `farm`, `park`, `outland`, `nature`, `shopping`; weights are whole numbers; a district may name itself to keep a share. On both lands. `-Dcityworld.probe=survey:schematics:12` prints the districts a settings entry gives over 576 platmaps. Datapack only. **`shopping`** (7.4) is a district nothing deals by itself: a mid-rise quarter where three buildings in four are stores. Name it here (`{ "midrise": { "midrise": 5, "shopping": 1 } }`) and palettes, spawn files and schematics can make it a place of its own. |
@@ -642,10 +707,123 @@ lowrise districts (the mall keeps its own whatever these say).
 | `fillMax` | `8` | The deepest a road is banked up on the ground; deeper than this it is a bridge. `0`–`32`. |
 | `clearance` | `5` | How high a bridge deck stands above the water it crosses. From 7.5, in worlds made with it, that is the water that is there — a lake or river above sea level too, Terrarium Expanded's Earth included — and the deck climbs to it at `grade` from either bank; before, it was the sea's level, so a highway over high water ran into it. `1`–`32`. |
 | `underwater` | `0.5` | From 7.5, in worlds made with it. The share of long, deep crossings (water at least 96 blocks across and mostly 10 or more deep) that go **under** the water in a glass tube instead of over it on a bridge: a lit tunnel under the land tunnel's arch that follows the sea bed down and up at the highway's `grade`, glass where the water is, masonry where it runs into the bed or the bank, the bed built up under it where it runs above it, and an open cut where it comes up on a dry shore. Rivers and narrow water are always bridged. `0` bridges everything; `1` tunnels every crossing that qualifies. `0`–`1`. |
+| `smoothing` | `6` | From 8.0, in worlds made with it. How far (blocks) the deck may leave the ground to run straight. The road is the tightest line that stays that near the ground: it holds one slope across a rolling plain and bends only where the ground makes it, where before it rose and fell with every hill (a rolling average). Bigger is straighter with deeper cuts and higher banks; where the ground is steeper than `grade` the road runs halfway between, part cut and part bank. `0` is the rolling average. `0`–`16`. |
+| `dual` | `3` | From 8.0, in worlds made with it. A highway between two cities that are both at least this many districts across is a **dual carriageway**: two roads of two lanes with a median and a barrier between them, 15 blocks wide. It narrows to `width` where it meets each city's street. `0` for none, and no motorways either: every highway is `width` wide, as before 7.10. |
+| `motorway` | `4` | As `dual`, for a **motorway**: three lanes each way, 21 blocks wide. `0` for none. |
+| `prune` | `true` | From 8.0, in worlds made with it. Where three cities are each linked to the other two, the longest of the three roads is not built: the other two already join its ends, and the third was the long way round drawn straight. No city loses its way to another. `false` builds every road. |
+| `merge` | `true` | From 8.0, in worlds made with 8.0 or later. A highway that comes within 24 blocks of a wider road going to the same city turns in and ends at a junction with it, and the wider road carries it into the city; `false`: every road runs to a gate of its own. |
 | `tunnel` | `12` | How far the ground must stand above the road for a tunnel; less is a cut with sloped sides. `8`–`128`. |
 | `speedLimit` | `70` | The limit signed where a city's street becomes the highway (with a road mod's signs: Macaw's Roads), beside the town's board. `10`–`120`, in tens. |
 | `reach` | `3` | How many cells (each `spacing` blocks) a highway may run past empty ones to the next city. A city takes the next cell's city when there is one, otherwise the nearest that way up to this many cells off whose straight line passes no other city. `1` joins next-door cities only. `1`–`6`. **Highway reach** in Customize (from 7.3), beside Highways; picking Terrarium Expanded's Earth as the terrain sets it to 1. |
-| `surface` | `minecraft:cobbled_deepslate` | The deck's block where no road mod gives the street one: a block that has a slab, so the half-block climbs match it (`minecraft:polished_deepslate`, `minecraft:smooth_stone`, `minecraft:deepslate_tiles` all do). The city's street keeps its own surface, so the deck changes where the highway begins. With Macaw's Roads the deck is its asphalt whatever this says; a pack's `street/surface` palette also wins. A name that is not a block falls back to the street's surface. |
+| `surface` | `minecraft:cobbled_deepslate` | The deck's block where no road mod gives the street one: a block that has a slab, so the half-block climbs match it (`minecraft:polished_deepslate`, `minecraft:smooth_stone`, `minecraft:deepslate_tiles` all do). The city's street keeps its own surface, so the deck changes where the highway begins. With Macaw's Roads the deck is its asphalt whatever this says; a pack's `street/surface` palette also wins. From 8.0, in a world that lays road kinds, a road kind for the `highway` tier that names a `surface` (every block of it with a slab) wins over this where it fits the land the road crosses (see *Kinds of road* in Building Palettes); CityWorld's own kinds name none. A name that is not a block falls back to the street's surface. |
+
+`railways` is a group of its own (from 8.0, a first version; vanilla land, in worlds made with 8.0 or later, and
+only where highways are on):
+
+```json
+"cities": { "railways": { "enabled": true, "poweredEvery": 24, "levelCrossings": true, "doubleTrack": 3 } }
+```
+
+| Setting | Default | What it does |
+|---|---|---|
+| `enabled` | `false` | **Mainline railways** in Customize (On / Off; the same row turns `roads.kinds.railways.enabled`). A railway beside each highway that is built, from a station outside one city to a station outside the next: vanilla rails on gravel, powered rails, cuttings, embankments, viaducts and tunnels, a buffer stop and a name board at each end. No trains. Planning a line reads the land along it, so a world with railways on takes longer to start and to reach a new city. |
+| `poweredEvery` | `24` | The most rails from one powered rail to the next on level track (there is one on every climb too). `8`–`96`. |
+| `levelCrossings` | `true` | Whether a line may cross a single-carriageway highway on the level where the two are about one height. Off, it goes over or under every road. A dual carriageway or a motorway is never crossed on the level. |
+| `doubleTrack` | `3` | A main line has two tracks, one each way, four blocks apart, and a platform on each side at its stations: a line with a city this many districts across or more at either end, which is most lines. A lesser line, between two small towns, has one track. `0` for single track everywhere, `1` for two tracks everywhere. |
+| `stations` | `true` | Stations are built by kind: a halt, a town station, a city terminus, desert and badlands ones, and any a datapack adds (`data/<namespace>/cityworld/station/`, see "Station kinds" in the palettes page). `false`: every station is the plain platform with a slab roof and a sign. Not in the Customize screen. |
+| `crossings.roadBridges` | `true` | Whether a railway may pass under a highway that is on the ground, the road carried over the line on a bridge. Off, a line goes over such a road on a viaduct or crosses it on the level. |
+| `crossings.overEachOther` | `true` | Whether a railway may cross another railway, over it on a viaduct or under it in a covered way. Off, a line whose every route would cross another line is not built. |
+| `crossings.clearance` | `8` | Blocks from a line's bed up to a road deck or another line's bed over it, and from a road's deck up to the bed of a line over it (8 to 12). |
+| `crossings.apart` | `24` | The least distance in blocks between the tracks of two lines that do not cross (16 to 96). |
+| `crossings.detour` | `200` | How much awkward ground a line will take to be spared one crossing. Low, lines cross roads freely; high (1500 was the old behaviour), they keep to their own side of every road. 0 to 5000. |
+| `crossings.gates` | `true` | Whether a level crossing has its barriers, warning signs and stop lines. Off, only a lamp at each corner. |
+| `stops` | `true` | **Mainline stops** in Customize (Mod support). With Improvement Minecarts installed (mod or datapack), each platform track of the railways (both lands') gets its stop: a gold block under a vanilla rail three in from the buffers where a track ends at the station (a train waits there, then goes back), a lapis block mid-platform where it runs on through, and a sign beside that rail, on the side away from its platform, whose first line is the station's name (the mod announces it). As `subways.stops` is for the metro. Only on vanilla track. |
+| `oddsOfTrain` | `0.5` (1 in 2) | **Mainline parked trains** in Customize (Mod support). With a train mod that has trains to stand on rails (Choo Choo; the entity tag `#cityworld:subway/locomotive`), the chance a station has a train waiting on a track that ends there, facing out, its carriages (`subways.trainCarriages`) behind it toward the buffers. Never on a track that runs on through the station. Only on vanilla track. |
+| `track` | `"auto"` | **Mainline track** in Customize (Mod support, shown when a train mod's track is installed). **Minecraft 1.21.1 only for now.** What the railways are laid in: the railways between cities apart, and the railways between towns on CityWorld's own land (`roads.kinds.railways`). `"auto"`: the track of an installed train mod that CityWorld can lay (Create first, then Minecraft Transit Railway), otherwise vanilla rails. `"vanilla"`: rails with powered rails, whatever is installed. `"create"`: Create's track (rails if Create is not installed). `"mtr"`: Minecraft Transit Railway's rails, with its stations and platforms (rails if it is not installed). A line keeps the track it was begun in, so changing mods later never leaves a line half one and half the other. |
+| `mtr.lineSpeed` | `120` | On a line laid as Minecraft Transit Railway's rails: the speed limit of its straights, in km/h (20 to 300). |
+| `mtr.bendSpeed` | `80` | The same for the rail of a 45-degree bend (20 to 300). A platform's rail is MTR's own platform rail, 80. |
+| `trains.service` | `both` | **Mainline trains** in Customize (On: `both`, or the service the setting holds; Off: `none`; shown when a train mod's track is installed). The trains of a line in a train mod's track. `both`: the first track keeps a train for a player to drive, a main line's second track runs one to a timetable; `timetable`: every track runs one to a timetable; `drive`: every track keeps one to drive; `none`: no trains, the track only. Vanilla rails have none. |
+| `trains.siding` | `40` | Minecraft Transit Railway: the length in blocks of the siding each track's train is kept in, on the line's own track a little past one station's platform (16 to 120). The train must fit it. |
+| `mtr.cars` | `["class_802_gwr_mini_cab_1", "class_802_gwr_mini_cab_2"]` | Minecraft Transit Railway: the siding's train, car by car, by MTR's own names (the dashboard's list of trains; a cab facing forwards first, one facing back last). A name MTR does not know is left out, with a warning in the log. |
+| `mtr.trainsPerHour` | `8` | Minecraft Transit Railway: departures an MTR hour (50 seconds) on a timetable track. With one train to a track, a departure while the train is still out is missed, so anything over one keeps it running (1 to 60). |
+| `mtr.driveSpeed` | `120` | Minecraft Transit Railway: the fastest a player may drive a train, km/h (20 to 300). |
+| `mtr.takeOver` | `10` | Minecraft Transit Railway: seconds after its driver leaves it before a driven train carries on by itself (1 to 600). |
+| `create.carriages` | `2` | Create: carriages of a line's train, each seven blocks on two bogeys, two blocks apart (1 to 4). The platform needs room for them past the station's mark. |
+| `create.dwell` | `20` | Create: seconds a timetable train waits at each station (1 to 600). |
+
+> **Driving a train: Minecraft Transit Railway.**
+>
+> 1. Get a **Creative Driver Key** (`/give @s mtr:creative_driver_key`). It drives any train and lets you board one with
+>    its doors shut. (The Basic and Advanced keys from a Driver Key Dispenser are bound to one depot; the creative key
+>    is the simple one.)
+> 2. Find the driver's train: walk out of a station along the track of **platform 1** (MTR's platform name), away
+>    from the buffers. The train stands on the line within about a hundred blocks of the
+>    platform's end, in its siding. Its siding is named "<A> to <B> (driver)" on MTR's dashboard.
+> 3. Hold the key and walk into the train.
+> 4. **Up arrow** = more power (press again for more; up to full), **Down arrow** = brake (press again to brake harder;
+>    held down to stop), **Left arrow** = open or shut the doors. The train leaves its siding as soon as it has power,
+>    runs to the first platform, and from there anywhere along its track, at most `mtr.driveSpeed` km/h. It stops at
+>    platforms by itself if you leave the brake to it.
+> 5. Get off and it carries on by itself `mtr.takeOver` seconds later: on along its route and back into its siding.
+>
+> The other track's train (on a main line) runs by itself; ride it from a platform when its doors open.
+>
+> **Driving a train: Create.**
+>
+> 1. Go to a station of the line: once its chunks are loaded the train is built on the platform of each track
+>    (at the station Create calls "<Town> Station"). Between cities ("Cities apart") that is the line's first station;
+>    on CityWorld's own land the first station of a run of track from its buffers (the log says where:
+>    "Create's train of the railway ... built", and `survey:rails` / `survey:country` print "Create train: ... the
+>    station at x, y, z" while one waits).
+> 2. The train with **red seats** is the one to drive (named "<A> to <B> (to drive)", or "<Town> (to drive)"); the one
+>    with **blue seats** and a blaze burner at each end runs to a timetable by itself (ride it: sit on a seat while it
+>    waits at a platform).
+> 3. On the driver's train, sit on the red seat right behind a **controls** block (either end), right-click the controls
+>    to take control ("Now controlling"), then the movement keys: **W** to go, **S** to slow and stop, **A**/**D** to
+>    steer at a junction; the mouse wheel sets the top speed; hold **Space** near a station to draw up at it (Create's
+>    own guide, "Controlling Trains"). Right-click the controls again, or sneak, to let go.
+> 4. Create's own station tools work on both: a schedule can be put on the driver's train, or taken off the other.
+
+> **With Create.** Stations have a Create station block on each platform, named "<city> Station". To run a train of your own (with `trains.service` `none`, or beside CityWorld's):
+> stand on the platform, put the station into assembly mode, build the train on the track beside the platform
+> (the marked track block is three in from the buffer, and the train is built away from the buffer), and give it
+> controls facing both ways: the line is a shuttle between two buffers, with no loop to turn on. On a main line
+> each of the two tracks is its own line with its own pair of stations. `subways.smoothBends` and
+> `cities.railways.poweredEvery` have nothing to do on a line laid in Create's track.
+
+> **With Minecraft Transit Railway, a train of your own** (with `trains.service` `none`, or beside CityWorld's). The rails, the stations and the platforms are in MTR's dashboard from the
+> moment the first chunk of a line is seen. To run a train you do what any MTR line needs:
+> 1. Lay a siding for the train to live in: two rail nodes joined with MTR's siding rail connector, long enough
+>    for the train, and joined to the line by at least one ordinary MTR rail (take away the iron block at a line's
+>    end and carry on from its last node: an ordinary rail first, then the siding. A siding joined straight on to
+>    the platform's own end is refused by MTR: "path not found").
+> 2. In the dashboard make a depot whose area covers the siding, choose the train in the siding, and set the
+>    siding to ONE train: a track is used both ways, so two trains on it would meet head on.
+> 3. Make a route and add the two platforms of the track (platform 1 at one city, platform 1 at the other; a main
+>    line's second track has platform 2 at each), and give the route to the depot.
+> 4. In the depot, refresh the path and set how often trains leave.
+> A platform is 39 blocks long: one long carriage or a few short ones.
+> Each track of a main line is a line of its own: the two do not join, and a train on one shuttles between that
+> track's two platforms, turning back in each. Trains run on MTR's own data, not on loaded chunks, so a train can
+> be sent to a city nobody has visited.
+> The stations' names, the platforms' numbers and everything else can be changed in the dashboard afterwards:
+> CityWorld gives a line to MTR once and does not put back what you change.
+> `cities.railways.poweredEvery` and `subways.smoothBends` have nothing to do on a line laid as MTR's rails.
+> A line that was begun in minecart rails before MTR was added stays in minecart rails to its far end.
+
+> **The metro in Minecraft Transit Railway's track.** Every station is in MTR's dashboard as soon as a line into
+> it is seen (a line is given to MTR once, the first time one of its chunks is made). To run a tube train, as on
+> any MTR line: a siding joined to the line by an ordinary rail (at a terminus, take away the iron block at the
+> end of the hall and carry on into the rock from the last node), a depot over the siding with ONE train (each
+> track is used both ways by a shuttle), a route of two platforms on the same track (platform 1 at one station
+> and platform 1 at the next, or 3 and 3 on the north-south level), then refresh the depot's path. The platforms
+> are one to three chunks long: a London Underground car is 19 to 21 blocks, so a long train overhangs a short
+> platform. The bends are tight (about 9 and 6 blocks round): a long car's body cuts the corner of the tunnel
+> there.
+> **With Create.** Each hall has a Create station block on each track, a third of the way along the hall for
+> one line into it and two thirds for the other; build a train beside it as on a main line.
+> The metro's lines meet only at an interchange's loop; MTR's path finder and Create's navigation follow a train
+> from line to line through the halls they share on one level.
 
 `oceans` is a group of its own:
 

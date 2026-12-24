@@ -333,6 +333,269 @@ are patches of districts `zones.size` across: big ones (`"size": 12`) make count
 **Check:** F3 names the zone you stand in and its look. `-Dcityworld.probe=survey:zones` on a dev server prints
 the map of them without generating a chunk.
 
+### Kinds of road (from 8.0)
+
+Until 8.0 a world had one road: one surface, one line and one pavement, on every street. A **road kind** says what
+a road is made of *somewhere*: in a district, on a main road or a side street, in a world style, a look or a zone.
+One file a kind, `data/<namespace>/cityworld/road/<name>.json`:
+
+```json
+{
+  "where": { "tiers": ["side"], "districts": ["farm"], "styles": ["modern", "apocalypse"] },
+  "surface": { "minecraft:coarse_dirt": 5, "minecraft:rooted_dirt": 2 },
+  "sidewalk": "minecraft:grass_block",
+  "bridge": "minecraft:spruce_slab",
+  "bridge_rail": "minecraft:spruce_fence",
+  "markings": false, "lamps": false, "signals": false
+}
+```
+
+**Where** (every list is "any" when left out or empty):
+
+| Key | What it matches |
+|---|---|
+| `tiers` | `main`, `side` or (from 8.0) `highway`. The street grid has a main road every few lines (`roads.kinds.mainSpacing`, 3 by default, moved about by the seed), the same on both axes; a junction is main if either of its streets is, and so is the street a highway leaves a city by. A street that runs through a tunnel or over water is a main road for its whole length in that platmap (and so is one that leaves the platmap with a hill or the sea within three chunks), so a track is not what leads to a bridge. Everything else is a side street. From 8.0 one main road in every `roads.kinds.highwayEvery` (3) is a `highway`: a kind that names `highway` is chosen for it before one that names `main`, and where none names it a highway is a main road. |
+| `districts` | The district the road runs through, by the names palettes use: `highrise`, `midrise`, `lowrise`, `municipal`, `industrial`, `construction`, `neighborhood`, `shopping`, `park`, `farm`, `nature`, `outland`, `roundabout`, `astral`. |
+| `styles` | The world's style (`modern`, `apocalypse`, `classic`, `flooded`, `metro`, `sparse`, `destroyed`, ...); inside a zone, the style the zone is drawn in. |
+| `looks` | The look in force: the world's (`world.look`) or the zone's. |
+| `states` | A zone's state: `standing`, `abandoned`, `ruined`. |
+| `land` | `cityworld` (CityWorld's own land), `vanilla` (cities on vanilla land) or `any`. |
+| `biomes` | From 8.0: the biome the road chunk stands in, named as a palette theme names biomes: exact ids, `#tags`, words found in the id, `!` to take one back out (`["#c:is_desert", "desert", "dune", "beach", "!snowy"]`). The way to make a track sandstone where the ground is sand. |
+
+Of the kinds that fit a road, **the ones that ask for most win**: a kind that names a look beats one that names a
+state, then a biome, then a style, then a district, then a tier. Among equals one is drawn by `weight` (1 unless set), the same
+for a whole district, so a district's side streets match each other.
+
+**What it is made of** (every part is optional; a part left out is the world's own, as it always was):
+
+| Key | What it is |
+|---|---|
+| `surface` | The roadway. A block (`"minecraft:andesite"`), a tag (`"#yourpack:roads/cobbles"`: one block of it for the whole world) or a map of blocks to weights, laid cell by cell as a mix. Do not use gravel or sand: a road has sewers, bridges and tunnels under it. |
+| `sidewalk` | The pavement beside it: a block or a tag. A slab makes slab pavements, and the bridge's too. |
+| `lines` | The centre line and crossings, where no road mod draws them. |
+| `bridge`, `bridge_rail` | The deck (a slab) and the rail of a bridge on this road. |
+| `markings` | `false`: no centre line, crossings, manholes in the line, or a road mod's kerb lip. A track. |
+| `lamps` | `false`: no street lamps (and no street-name signs, which hang on them). |
+| `signals` | `false`: no traffic lights at its junctions. |
+| `width` | From 8.0: the roadway in blocks, 4 to 10 (10 when left out: the road every world had; an odd number is the next even one). A narrower road lies in the middle of the street and leaves a verge each side, between the kerb and the pavement. |
+| `verge` | From 8.0: what a narrow road's verge is made of: a block, a tag or a mix, as `surface`. Grass when left out. |
+| `median` | From 8.0: a strip down the middle that makes the road a dual carriageway: `{ "width": 2, "block": "minecraft:grass_block", "rail": "minecraft:stone_brick_wall", "lamps": true }`. `width` 2 or 4 cells (an odd number is rounded up), `block` a block, a tag or a mix (grass when left out) laid level with the road, `rail` a block standing on it (none when left out), `lamps` a lamp post in the median in every chunk (true when left out). |
+| `parking` | From 8.0: what a car park or a drive that opens onto this road is paved in: a block, a tag or a mix, as `surface`. Left out: the paved blocks of `surface` (those not in `#cityworld:road/unpaved`), by their weights; and where that leaves nothing (a dirt track), or the kind names no surface, the world's own paving, as every car park was before 8.0. |
+
+With Macaw's Roads or Ultimate Car Mod installed, a kind whose surface is one of that mod's blocks is marked with
+that block's own lines and crossings; any other surface is marked with `lines`. The mod's road signs stand along
+every road either way.
+
+**Narrow roads (from 8.0).** The street is always sixteen blocks from building line to building line: three of
+pavement each side and ten between them. A kind with `"width": 6` uses the middle six of the ten as roadway and
+lays two of verge each side, level with the roadway (so the only step is the pavement's own half block). A straight stretch keeps its own width from end to end. At a
+junction, a bend or a dead end each road keeps its width up to the junction's middle, the middle is as wide as the
+widest road into it, and the pavement steps out to a narrow road's kerb where its crossing is. A bridge, a tunnel,
+a roundabout and a street on a deck over water keep the full ten: there a kind gives materials only. A drive into
+a car park or a house plot crosses the verge. Cars are parked at the kerb only where the roadway is 8 or more; a
+boulevard's trees stand in the verge; a spawn file's `sidewalk` spot is never on a verge, and its `roadway:a-b`
+band is cut to the roadway there is (`roadway:3-3` is still the cell at the kerb).
+
+**Wide roads and dual carriageways (from 8.0).** `width` may be 12 or 14: the roadway then takes a cell or two
+from each pavement (14 leaves one cell a side, the shoulder, made of the kind's `sidewalk`). With a `median` the
+road is two carriageways, each with a lane line down its middle where the kind has `markings`. Both are drawn only
+where the road runs straight on the plain street: at a junction, a bend, a dead end, in a tunnel and on a bridge
+the road is the street of ten, and the last cells of the wide road narrow to meet it (ten wide for two blocks,
+twelve for three, the median beginning after that). A wide road has no kerb parking, boulevard trees, utility
+poles or road signs, and its lamps are the median's.
+
+**Car parks, drives and highways (from 8.0).** A car park is paved as the road it opens onto. Of the roads beside
+it (beside any chunk of it: a car park of several chunks is one surface) the one that counts most is the one: a
+highway, then a main road, then a side street, the wider roadway first, then the one furthest north, then west.
+It takes that kind's `parking`, or else the paved part of its `surface`: the blocks of it that are not in
+`#cityworld:road/unpaved` (out of the box `#minecraft:mineable/shovel`: dirt, a dirt path, coarse dirt, gravel,
+sand, mud), keeping their weights and laid cell by cell as the road is. So a car park off an industrial road is its
+concrete, one off a construction site's road is its concrete and packed mud without the coarse dirt, and one off a
+farm track (all dirt path) is the world's paving. The bay lines stay white. A multi-storey car park is paved so on
+the ground and on every deck. A building's drive out to the street is paved as the road it leads to (a building
+with drives onto two roads paves each as its own road). To have a dirt track's car parks gravel, say so:
+
+```json
+{
+  "where": { "tiers": ["side"], "districts": ["farm"] },
+  "surface": "minecraft:dirt_path",
+  "parking": "minecraft:gravel"
+}
+```
+
+To take a block out of (or put one into) what counts as unpaved, a pack edits the tag
+`data/cityworld/tags/block/road/unpaved.json` (with `"replace": false` and a `remove` list to take one out).
+
+**On vanilla land, the highways between cities** take their deck from the road kind for the `highway` tier (or,
+where none names `highway`, `main`) in the `outland` district, with `land` `vanilla` or `any`, by the land's own
+biome under the road. Only `surface` and `lines` are used. The surface must be blocks that each have a slab of
+their own (`minecraft:smooth_sandstone` has `smooth_sandstone_slab`; red concrete has none): the deck climbs in
+half blocks on that slab, and a kind whose surface has a block with no slab leaves the deck as it was. A road mod's
+surface (Macaw's Roads) or a pack's `street/surface` palette still decide the deck first, and a pack's
+`street/lines` palette the dashes. The kind is asked once every 16 blocks along the road, and a stretch shorter than
+48 blocks takes the kind of the road either side of it, so where a highway runs along the edge of a desert the deck
+changes from one to the other once, square across the whole road, not in patches. CityWorld's own `highway`,
+`desert_highway` and `badlands_highway` name no surface, so out of the box a deck is `cities.highways.surface`
+(cobbled deepslate) everywhere, as before. A pack that wants sandstone highways in the desert:
+
+```json
+{
+  "where": { "tiers": ["highway"], "districts": ["outland"], "land": "vanilla",
+             "biomes": ["#c:is_desert", "desert", "!snowy"] },
+  "surface": "minecraft:smooth_sandstone"
+}
+```
+
+**Check:** `-Dcityworld.probe=survey:parking` on a dev server (with `-Dcityworld.probe.cells` and
+`-Dcityworld.probe.at`) prints, without generating a chunk, every car park chunk with the road it goes by and what
+it is paved in, every building's drive that is paved and what in, and each highway's deck as runs of one kind
+along it with where each begins.
+
+**A pavement level with the road (`flush`, from 8.0).** A town's pavement is a step above the roadway. A kind
+whose `sidewalk` is ground rather than paving (grass, sand) can say `"flush": true`: its pavement then lies at the
+road's own height, and the lamps, signs and poles along it stand one block lower with it. Like a width, it is
+for the plain street only: a bridge, a tunnel, a roundabout and a deck over water keep their step, and in a
+tunnel and on a deck a `flush` kind's ground pavement gives way to the world's own paving.
+
+**A look's own streets come first.** A pack that fills `palette/look/<look>/street/surface` (or `lines`,
+`sidewalk`, `bridge`, `bridge_rail`) has said what its world's roads are; a kind that does not name that look
+leaves that part alone. To vary roads inside a look, write kinds with `"looks": ["<look>"]`.
+
+**CityWorld's own kinds** (in `data/cityworld/cityworld/road/`, for the Modern, Apocalypse, Classic, Flooded,
+Metro, Sparse and Destroyed styles): `farm_track` and `country_track` (dirt tracks 6 wide with grass verges on the side
+streets of farmland and the wild: the first all dirt path, the second a mix of coarse and rooted dirt. Not the two
+together: a dirt path is a little lower than a whole block, and the game shades every whole block beside one, so
+a mix of them looks like a chequerboard. Nor plain dirt, which the verge's grass grows over), `farm_road` and `country_road` (the main roads there: paved, 8 wide, with grass
+verges), `lane` (a housing district's side streets: 6 wide, grass verges, no markings), `industrial_road` and
+`industrial_yard_road` (concrete), `construction_road` (half laid) and `park_drive`
+(stone, 6 wide), and `highway` (the highway tier through farmland and the wild: 14 wide with a grass median and
+shoulders; `desert_highway` and `badlands_highway` where the ground is sand). The tracks and the country roads have a grass edge level with the road (`flush`). In a desert or on
+a beach `desert_track`, `desert_road` and `desert_lane` take their place (a sandstone track, sand edges and
+verges), and in badlands `badlands_track`, `badlands_road` and `badlands_lane` (red sandstone, red sand). Highrise, midrise,
+lowrise, municipal and shopping districts keep the world's own road. A file of the same id replaces one of these;
+`{ "where": { "districts": ["nowhere"] } }` switches one off.
+
+**Only worlds made with 8.0 or later lay road kinds** (an older world's unexplored chunks keep its one road, so
+no street changes halfway along). A world's settings can say either way: `"roads": {"kinds": {"enabled": false}}`
+(Customize: **Road styles: One road**).
+
+**Check:** F3 shows `road kind cityworld:farm_track (side)` as you stand on one, or just the tier where the
+world's own road is laid. `-Dcityworld.probe=survey:roads` on a dev server prints the map of them without
+generating a chunk.
+
+### Station kinds (from 8.0)
+
+A railway station (vanilla land, `cities.railways.enabled`) is built from a **station kind**: a file in
+`data/<namespace>/cityworld/station/<name>.json`. CityWorld ships seven in `data/cityworld/cityworld/station/`:
+`halt`, `town_station`, `city_terminus`, `desert_station`, `desert_halt`, `badlands_station`, `badlands_halt`.
+
+**Which kind a station gets.** Every kind whose `where` fits the station is a candidate; the ones that ask for the
+most win (a look counts 32, biomes 8, styles 4, a size 2, tracks 1, ends 1), and among equals one is drawn by
+`weight`, by the world's seed and the station's place, so it is the same every time.
+
+| `where` field | Meaning | Left out |
+|---|---|---|
+| `min_districts`, `max_districts` | the city's width in districts (default cities are 2 to 4) | any size |
+| `tracks` | `[1]`, `[2]` or both: the line's tracks | either |
+| `ends` | `["terminus"]`, `["through"]`: whether the line ends at this station (today every station is a terminus) | either |
+| `biomes` | as a road kind's: biome ids, `#tags`, words found in the id, `!word` to exclude; the land's own biome where the station stands (a city's own biome may differ) | any biome |
+| `styles` | world styles (`modern`, `apocalypse`, ...) | any |
+| `looks` | the world's or the zone's look | any |
+
+`weight` (default 1): the share among equals. **`"weight": 0` takes a kind out**: to remove a built-in kind, ship a
+file of the same name with only that in it; to change one, ship the whole file again under the same name.
+
+**The parts.** Every part and every block may be left out; a block left out is CityWorld's own for that part. A block
+is an id, or a `#tag` (one block of the tag for the kind; an empty tag falls back without a warning, which is how to
+name a mod's block that may not be installed). Where the table says *mix* it may also be a map of ids to weights,
+laid block by block.
+
+| Part | Fields |
+|---|---|
+| `platform` | `surface` (mix), `edge` (the strip beside the track), `base` (what it stands on, down to the ground), `head` (true: a platform across the end of the line behind the buffers, joining the two side platforms) |
+| `canopy` | `type`: `none`, `flat` (a roof on posts), `pitched` (a gabled one), `shed` (a glazed train shed over tracks and platforms); `length` (4 to 40, centred on the building), `roof`, `posts`, `post_every` (3 to 16), and for a shed `frame` and `glass` |
+| `building` | `type`: `none`, `shelter` (an open-fronted hut with a bench), `house` (a station building: waiting room, ticket office, a door to the platform and one to the forecourt); `length` (5 to 36), `depth` (2 to 9), `height` (3 to 6); `walls` (mix), `base`, `trim` (corners), `floor` (mix), `ceiling`, `roof` (`pitched` or `flat`), `roof_block`, `roof_stairs`, `roof_slab`, `windows`, `door` (left out: an open doorway), `clock` (true), `rooms` (true: furnished) |
+| `forecourt` | `depth` (0 to 8; 0: none), `surface` (mix), `edge`, `lamps`, `benches` |
+| `footbridge` | between the two platforms of a double line. `type`: `none`, `crossing` (boards across the rails), `open`, `covered`; `deck`, `stairs`, `rail`, `roof` |
+| `fittings` | `lamp`, `lamp_post`, `lamp_every` (0: no platform lamps), `bench`, `sign`, `buffer` |
+
+A kind's platform is always the station's 40 blocks; a building longer than the platform is cut to it. Under a train
+shed the building's roof is flat and there is no footbridge (walk round by the head platform).
+
+**An example**: a small timber station for snowy places, `data/mypack/cityworld/station/snow_station.json`:
+
+```json
+{
+  "where": { "max_districts": 3, "biomes": ["#minecraft:is_taiga", "snowy", "frozen"] },
+  "weight": 1,
+  "platform": { "surface": "minecraft:spruce_planks", "edge": "minecraft:stripped_spruce_wood", "base": "minecraft:cobblestone" },
+  "canopy": { "type": "pitched", "length": 16, "roof": "minecraft:spruce_slab", "posts": "minecraft:spruce_fence", "post_every": 4 },
+  "building": {
+    "type": "house", "length": 11, "depth": 6, "height": 4,
+    "walls": { "minecraft:spruce_planks": 4, "minecraft:stripped_spruce_wood": 1 },
+    "base": "minecraft:cobblestone", "trim": "minecraft:spruce_log", "floor": "minecraft:spruce_planks",
+    "roof": "pitched", "roof_block": "minecraft:dark_oak_planks", "roof_stairs": "minecraft:dark_oak_stairs",
+    "roof_slab": "minecraft:dark_oak_slab", "windows": "minecraft:glass_pane", "door": "minecraft:spruce_door",
+    "clock": false, "rooms": true
+  },
+  "forecourt": { "depth": 4, "surface": "minecraft:cobblestone", "edge": "minecraft:mossy_cobblestone", "lamps": true, "benches": true },
+  "footbridge": { "type": "covered", "deck": "minecraft:spruce_planks", "stairs": "minecraft:spruce_stairs", "rail": "minecraft:spruce_fence", "roof": "minecraft:spruce_slab" },
+  "fittings": { "lamp": "minecraft:lantern", "lamp_post": "minecraft:spruce_fence", "lamp_every": 8, "bench": "minecraft:spruce_stairs", "sign": "minecraft:spruce_sign", "buffer": "minecraft:spruce_log" }
+}
+```
+
+Taking the built-in halt out, `data/mypack/cityworld/station/halt.json` in namespace `cityworld`
+(`data/cityworld/cityworld/station/halt.json` in your pack):
+
+```json
+{ "weight": 0 }
+```
+
+**Rooms.** A station building's rooms are furnished by CityWorld from the furniture pools. A room file may take a
+room instead: give it `"for": ["railway/waiting_room"]`, `["railway/ticket_office"]` or `["railway"]` (either).
+CityWorld's own furnishing weighs 3 against the files offered.
+
+All of the built-in kinds' blocks exist from Minecraft 1.20.1. A level crossing's stop lines are drawn in the world's `street/lines` palette.
+
+### The railway viaduct and its arches (from 8.0)
+
+On CityWorld's own land with `roads.kinds.railways` on, a line through a town runs on a brick viaduct with a unit in each arch.
+
+Block tags (all in `data/cityworld/tags/block/rail/`; a pack adds to them or replaces them, and a look or a
+district's palette may carry its own copy as for any `build/*` pool):
+
+| Tag | What it is | As shipped |
+|---|---|---|
+| `#cityworld:rail/viaduct_brick` | The viaduct's brick. One block is chosen for each run of viaduct; its stairs, wall and slab are found by name (`<name>_stairs`, `_wall`, `_slab`; a block ending in `bricks` loses the `s`), and stone brick is used for any of the three it lacks. | bricks, mud bricks |
+| `#cityworld:rail/viaduct_girder` | The plate girders of a span over a street or over another line. | gray concrete, polished deepslate |
+| `#cityworld:rail/arch_footway` | The paving of the footway, of an open arch's floor and of a station's square. | smooth stone, polished andesite, stone bricks |
+| `#cityworld:rail/arch_shutter` | A roller shutter. | blue and cyan terracotta, light gray and gray concrete |
+| `#cityworld:rail/industrial_fence` | The line's edge through an industrial district: a fence two blocks high along a line on the ground (in place of the hedge), and the parapet of the viaduct. One kind is chosen for each district. A fence, a pane or a wall is joined along the line; any other block (a sheet of metal, a chain-link panel that is a whole block) stands as it is. | iron bars, and everything in `#cityworld:fittings/site_fence` (with Macaw's Fences: the panelled, mesh, expanded mesh, bastion and fortress metal fences) |
+| `#cityworld:rail/industrial_panel` | A panel in that fence now and then (a graffiti block, a hoarding), on a line on the ground. How often: `roads.kinds.railways.panelEvery`. | empty: nothing until a pack fills it |
+| `#cityworld:rail/arch_machine` | The machines of a machine shop in an arch of an industrial district: four along the back wall and two down one side, each turned to face the door where the block has a facing. | blast furnace, stonecutter, grindstone, anvil, smithing table, piston, dropper |
+
+A unit's floor is from `#cityworld:build/planks`, its doors from `#cityworld:fittings/store_door` (shop, office)
+and `#cityworld:fittings/industrial_door` (workshop, lock-up), a shop's board from `#cityworld:build/terracotta`.
+
+Inside a unit, in this order:
+
+1. **A room file** offered for `arch/shop`, `arch/office`, `arch/workshop` or `arch/lockup` (the `uses` of a
+   file in `data/<namespace>/cityworld/room/`). The room is 6 by 6 and 3 high (the arch rises to 5 in the
+   middle); the door is in the front wall. Our own furnishing weighs 3 against a file's `weight`.
+   In an industrial district a machine shop asks for `arch/machine_shop` first and then `arch/workshop`, and a
+   store for `arch/storage` first and then `arch/lockup`.
+2. **A shop** is then fitted as every shop is: the trade's shop kind where a pack defines one (counter, wares,
+   stock table, keeper), else the trade's job block; a till from `#cityworld:shop/till`; a barrel of stock from
+   `cityworld:chests/shop_<trade>`; wares along the side walls from `#cityworld:shop/<trade>/wares` and
+   `#cityworld:shop/wares` where a mod fills them, else shelves. An office is furnished as a study
+   (`Furniture.study`: the desk, chair, shelf and lamp pools). A workshop has job-site benches and a barrel
+   from `chests/woodworks` or `chests/stoneworks`; a lock-up barrels and a chest from `chests/storage_shed`.
+
+A station on this railway uses the station kinds described under "Station kinds (from 8.0)" with no new field:
+it is dealt as a three-district city's station, or a four-district city's where its district's subway
+station is within three chunks of it. A kind's building and forecourt stand at the street and its platforms on
+the viaduct; a kind needs nothing changed for that.
+
 ### Biome pools
 
 These biome tags decide which biomes CityWorld places by a route other than its own climate lookup. They
@@ -1621,6 +1884,8 @@ the folders are `tags/blocks/`, `tags/items/` and `loot_tables/` (see the
 | `cityworld/pole_signs` | a road-sign pack on Immersive Vehicles' poles | [Road signs](#road-signs-on-immersive-vehicles-poles-from-70) |
 | `cityworld/spawn` | anything placed by lot, district, place, style or schematic | [Spawns](#putting-anything-in-the-city-spawns-from-70) |
 | `cityworld/zone` | a kind of zone (from 7.7): a stretch of the world, or a whole city on vanilla land, drawn in a look and a state of its own | [Zones: a look by place](#zones-a-look-by-place-from-77) |
+| `cityworld/station` | a kind of railway station (from 8.0): which cities and biomes it is for, and what its platform, canopy, building, forecourt and footbridge are made of | [Station kinds](#station-kinds-from-80) |
+| `cityworld/road` | a kind of road (from 8.0): what a road is made of by district, main road or side street, style, look and zone | [Kinds of road](#kinds-of-road-from-78) |
 | `cityworld/look_swap` | block swaps for the worlds of one look (`world.look`): a look's own substitutes | [A look for one world type](#a-look-for-one-world-type-and-palettes-by-district-from-74) |
 | `cityworld/building` | a kind of building (from 7.4): placement, floors, walls, roof, palette, rooms, loot. CityWorld ships `fire_station`, `police_station` and four places of worship (`church`, `synagogue`, `mosque`, `temple`) | [Building Kinds](Building-Kinds) |
 | `cityworld/palette_theme` | a biome theme: the biomes whose buildings read `palette/biome/<theme>/<part>` | [Palettes by biome](#palettes-by-biome-from-73) |
